@@ -22,7 +22,6 @@
 #'         GeoMeans_Lrn_init(view = "mRNA", expdat_meta_Lrn, YTrgFtrs)
 #'
 #' @keywords internal
-#' @noRd
 GeoMeans_Lrn_init <- function(view, expdat_meta_Lrn, YTrgFtrs) {
     if (is.element(view, c("mRNA", "miRNA"))) {
         GeoMeans_Lrn <- expdat_meta_Lrn[[paste0("GeoMeans_", view)]]
@@ -46,7 +45,6 @@ GeoMeans_Lrn_init <- function(view, expdat_meta_Lrn, YTrgFtrs) {
 #' GeoMeans <- GeoMeanFun(x)
 #'
 #' @keywords internal
-#' @noRd
 GeoMeanFun <- function(x) {
     GeoMeans <- exp(sum(log(x[x > 0])) / length(x))
     return(GeoMeans)
@@ -93,7 +91,6 @@ GeoMeanFun <- function(x) {
 #' expdat_counts_norm <- countsNormalization(expdat, GeoMeans)
 #'
 #' @keywords internal
-#' @noRd
 countsNormalization <- function(expdat, GeoMeans) {
     ## Create DESeq object
     expdat_dds <- DESeqDataSet(expdat, design = ~1)
@@ -136,7 +133,6 @@ countsNormalization <- function(expdat, GeoMeans) {
 #'
 #'
 #' @keywords internal
-#' @noRd
 countsTransformation <- function(expdat_count, TopD) {
     ## log transform and filter to keep only most variable
     expdat_counts_log <- log2(expdat_count + 1)
@@ -545,7 +541,6 @@ initTransferLearningParamaters <- function(YTrg,
 #'
 #'
 #' @keywords internal
-#' @noRd
 TCGATargetDataPrefiltering <- function(view, brcds_SS, SS, YTrgFull, Fctrzn) {
     ## select samples and subset the YTrg
     brcds <- brcds_SS[[paste0("brcds_", view, "_SS")]][[SS]]
@@ -815,7 +810,6 @@ mRNA_addVersion <- function(expdat, Lrndat) {
 #'
 #'
 #' @keywords internal
-#' @noRd
 TargetDataPrefiltering <- function(view, YTrg_list, Fctrzn, smpls) {
 
 
@@ -874,7 +868,6 @@ TargetDataPrefiltering <- function(view, YTrg_list, Fctrzn, smpls) {
 #'                     InputModel = InputModel)
 #' }
 #' @keywords internal
-#' @noRd
 Tau_init <- function(viewsLrn, Fctrzn, InputModel) {
     ## Extract Tau from the factorization of the learning set
     Tau <- rhdf5::h5read(InputModel, "expectations/Tau")
@@ -932,7 +925,6 @@ Tau_init <- function(viewsLrn, Fctrzn, InputModel) {
 #'
 #'
 #' @keywords internal
-#' @noRd
 TauLn_calculation <- function(view,
                               likelihoodsLrn,
                               Fctrzn,
@@ -996,7 +988,6 @@ TauLn_calculation <- function(view,
 #'
 #'
 #' @keywords internal
-#' @noRd
 WSq_calculation <- function(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE) {
     ## Retrieve W from MOFA object
     W <- MOFA2::get_expectations(Fctrzn, "W")[[view]]
@@ -1050,7 +1041,6 @@ WSq_calculation <- function(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE) {
 #'
 #'
 #' @keywords internal
-#' @noRd
 W0_calculation <- function(view, CenterTrg, Fctrzn, EstInts = NULL) {
     if (CenterTrg) {
         W0 <- MOFA2::get_expectations(Fctrzn, "W")[[view]][, 1] * 0
