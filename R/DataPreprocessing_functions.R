@@ -1046,7 +1046,7 @@ WSq_calculation <- function(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE) {
 #' W0_mRNA = W0_calculation(view = "mRNA",
 #'                             CenterTrg = TRUE,
 #'                             Fctrzn = Fctrzn,
-#'                             EstInts = EstInts)
+#'                             EstInts = NULL)
 #'
 #'
 #' @keywords internal
@@ -1203,6 +1203,7 @@ intercepts_calculation <- function(expdat_meta,
             expdat_meta[[which(names(expdat_meta) == paste0("ftrs_", view))]]
 
         ##expectations <- Fctrzn@expectations
+        expectations <- list()
         expectations$Z <- MOFA2::get_expectations(Fctrzn, "Z")
         expectations$W <- MOFA2::get_expectations(Fctrzn, "W")
 

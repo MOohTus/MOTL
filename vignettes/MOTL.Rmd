@@ -165,10 +165,15 @@ Fctrzn@expectations[["WSq"]] <- sapply(viewsLrn, WSq_calculation, Fctrzn, LrnFct
 Fctrzn@expectations[["W0"]] <- sapply(viewsLrn, W0_calculation, CenterTrg, Fctrzn, LrnFctrnDir)
 ```
 
+
+
 Initialized data are stored in the `Lrn$Fctrzn_init` object. The following line replaces the previous 4 lines. 
-```{r init_valuesLrn}
+```{r init_valuesLrn, eval = FALSE}
 Fctrzn <- Lrn$Fctrzn_init
 ```
+
+
+
 
 # Target dataset ``Trg``
 
@@ -222,7 +227,7 @@ To prepare the target dataset, use the `TCGATargetDataPreparation()`:
 - order sample names between views
 
 Here, we will no transform (`transformation = FALSE`) neither normalize dataset (`normalization = FALSE`), data are already prepared.
-```{r Trg_preprocessing-2, message = FALSE}
+```{r Trg_preprocessing-2, message = FALSE, eval = FALSE}
 YTrg_prep <- TargetDataPreparation(views = views, YTrg_list = YTrg_list,
                                        Fctrzn = Fctrzn,
                                        smpls = smpls,
@@ -238,14 +243,14 @@ Prepare inputs of the transfer learning:
 - `Fctrzn`: the learning dataset factorization model
 - `likelihoods`: list of view likelihoods
 
-```{r init-TL-2, message = FALSE}
+```{r init-TL-2, message = FALSE, eval = FALSE}
 TL_param <- initTransferLearningParamaters(YTrg = YTrg_prep, 
                                            views = views, 
                                            Fctrzn = Fctrzn, 
                                            likelihoods = likelihoods)
 ```
 
-```{r init-TL-3}
+```{r init-TL-3, eval = FALSE}
 names(TL_param)
 ```
 
@@ -280,7 +285,7 @@ ConvergenceTH <- 0.0005
 PoisRateCstnt <- 0.0001 
 ```
 
-```{r MOTL-results, warning = FALSE, message = FALSE, results = "hide"}
+```{r MOTL-results, warning = FALSE, message = FALSE, results = "hide", eval = FALSE}
 TL_data <- transferLearning_function(TL_param = TL_param, 
                                      views = views,
                                      likelihoods = likelihoods,
@@ -299,7 +304,7 @@ TL_data <- transferLearning_function(TL_param = TL_param,
                                      ss_start_time = ss_start_time)
 ```
 
-```{r, echo = FALSE, message = FALSE, warning = FALSE}
+```{r, echo = FALSE, message = FALSE, warning = FALSE, eval = FALSE}
 file.remove("TL_data.rds")
 ```
 
@@ -310,12 +315,12 @@ Then have access to the results:
 - `ZMu` corresponds to the inferred Z matrix that contains samples in rows and factors in columns
 - `Fctrzn_Lrn_W$mRNA` corresponds to the weight matrix of mRNA, features are in rows and factors in columns.
 
-```{r}
+```{r, eval = FALSE}
 ZMu <- TL_data$ZMu
 W_mRNA <- TL_data$Fctrzn_Lrn_W$mRNA
 ```
 
-```{r}
+```{r, eval = FALSE}
 dim(W_mRNA)
 W_mRNA[c(1:5), c(1:3)]
 ```

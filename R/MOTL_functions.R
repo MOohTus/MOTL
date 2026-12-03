@@ -720,7 +720,7 @@ transferLearning_function <- function(TL_param,
                                       PoisRateCstnt = 0.0001,
                                       ss_start_time = NULL,
                                       verbose = TRUE,
-                                      outputDir = "./") {
+                                      outputDir = NULL) {
     ss_fit_start_time <- Sys.time()
 
     ## RETRIEVE PARAMETERS
@@ -903,7 +903,12 @@ transferLearning_function <- function(TL_param,
         "ss_fit_start_time" = ss_fit_start_time,
         "ss_end_time" = ss_end_time
     )
-    saveRDS(TL_data, file.path(outputDir, "TL_data.rds"))
+
+
+    if (!is.null(outputDir)) {
+        saveRDS(TL_data, file.path(outputDir, "TL_data.rds"))
+    }
+
 
     return(TL_data)
 }

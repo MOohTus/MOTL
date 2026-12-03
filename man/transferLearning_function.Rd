@@ -22,7 +22,7 @@ transferLearning_function(
   PoisRateCstnt = 1e-04,
   ss_start_time = NULL,
   verbose = TRUE,
-  outputDir = "./"
+  outputDir = NULL
 )
 }
 \arguments{
