@@ -252,13 +252,15 @@ test_that("TargetDataPreparation", {
   expect_equal(expdat_prep, YTrg_prep)
 })
 
+
 test_that("initTransferLearningParamaters", {
   YTrgFtrs <- lapply(YTrg_prep, rownames)
   TL_param <- initTransferLearningParamaters(YTrg_prep,
                                              views,
-                                             Lrn_Fctrzn_init,
+                                             learning_data,
                                              likelihoods)
-  expect_equal(names(TL_param), c("YTrg", "Fctrzn_Lrn_W0", "Fctrzn_Lrn_W","Fctrzn_Lrn_WSq", "Tau", "TauLn"))
+  TL_param_names <- c("YTrg", "Fctrzn_Lrn_W0", "Fctrzn_Lrn_W","Fctrzn_Lrn_WSq", "Fctrzn_Lrn_Z", "Tau", "TauLn")
+  expect_equal(names(TL_param), TL_param_names)
   expect_equal(names(TL_param$Fctrzn_Lrn_W0$mRNA), YTrgFtrs$mRNA)
   expect_equal(names(TL_param$Fctrzn_Lrn_W0$miRNA), YTrgFtrs$miRNA)
   expect_equal(names(TL_param$Fctrzn_Lrn_W0$DNAme), YTrgFtrs$DNAme)
@@ -306,15 +308,18 @@ test_that("TauLn_calculation_TRUE", {
   ## LrnSimple = TRUE / DON'T USE LrnFctrnDir TAU FILES
   ## PARAMS
   D_exp <- Lrn_Fctrzn_init@dimensions$D
-  Tau_exp <- Lrn_Fctrzn_init@expectations$Tau
+  Tau_exp <- learning_data$Tau
+  Tau <- Tau_init(views, Lrn_Fctrzn_init, InputModel)
   ##
   TauLn <- lapply(views,
                   TauLn_calculation,
                   likelihoods,
                   Lrn_Fctrzn_init,
                   Lrn_ModelDir,
-                  LrnSimple = TRUE
+                  LrnSimple = TRUE,
+                  Tau = Tau
   )
+
   expect_equal(length(TauLn$mRNA), D_exp["mRNA"][[1]])
   expect_equal(TauLn$mRNA, log(Tau_exp$mRNA$group0[, 1]))
   expect_equal(length(TauLn$miRNA), D_exp["miRNA"][[1]])
@@ -416,7 +421,7 @@ test_that("W0_calculation_FALSE", {
                W0_calculation,
                CenterTrg = FALSE,
                Lrn_Fctrzn_init,
-               Lrn_ModelDir
+               EstInts
   )
   expect_equal(length(W0$mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
   expect_equal(length(W0$miRNA), Lrn_Fctrzn_init@dimensions$D["miRNA"][[1]])
@@ -430,7 +435,7 @@ test_that("W0_calculation_TRUE", {
                W0_calculation,
                CenterTrg = TRUE,
                Lrn_Fctrzn_init,
-               Lrn_ModelDir
+               EstInts = NULL
   )
   expect_equal(length(W0$mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
   expect_equal(sum(W0$mRNA), 0)

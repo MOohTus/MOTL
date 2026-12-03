@@ -613,8 +613,6 @@ VarExplFun <- function(views, YGauss, ZMu_0, Fctrzn_Lrn_W0, ZMu, Fctrzn_Lrn_W) {
 #' @param likelihoods a named vector of the target dataset types. It can
 #' contain \code{gaussian}, \code{poisson} or \code{bernoulli} depending of
 #' the data type. Names are the view names.
-#' @param Fctrzn the learning factorization model object (from \code{MOFA}).
-#' Creating using the \code{MOFA_functions.py} python script.
 #' @param MinIterations the minimum number of iterations for the matrix
 #' factorization convergence. Before this number, even if the function
 #' converges, the factorization is not stopped. Default 2.
@@ -649,7 +647,7 @@ VarExplFun <- function(views, YGauss, ZMu_0, Fctrzn_Lrn_W0, ZMu, Fctrzn_Lrn_W) {
 #' Generated using \code{\link{Sys.time}} function. By default is NULL.
 #' @param outputDir output directory name where to save results. By default
 #' results are saved in the current directory.
-#' @param verbose
+#' @param verbose print or not messages - default TRUE
 #'
 #' @returns a named list of results. It contains
 #' 1. \code{YTrgSS} list of matrices of target dataset

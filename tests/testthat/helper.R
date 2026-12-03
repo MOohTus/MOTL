@@ -11,6 +11,8 @@ load(system.file("data/Lrn.rda", package = "MOTL"))
 Lrn_meta <- Lrn$Lrn_meta
 Lrn_Fctrzn <- Lrn$Fctrzn
 Lrn_Fctrzn_init <- Lrn$Fctrzn_init
+learning_data <- Lrn$learning_data
+EstInts <- Lrn$EstInts
 
 ## TARGET DATASET METADATA
 ## TARGET DATASET LIST

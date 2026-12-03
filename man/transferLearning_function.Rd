@@ -83,13 +83,10 @@ gaussian values calculation \code{YGauss}, see
 \item{ss_start_time}{time recorded before the preprocessing step starts.
 Generated using \code{\link{Sys.time}} function. By default is NULL.}
 
-\item{verbose}{}
+\item{verbose}{print or not messages - default TRUE}
 
 \item{outputDir}{output directory name where to save results. By default
 results are saved in the current directory.}
-
-\item{Fctrzn}{the learning factorization model object (from \code{MOFA}).
-Creating using the \code{MOFA_functions.py} python script.}
 }
 \value{
 a named list of results. It contains

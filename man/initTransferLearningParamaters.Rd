@@ -19,14 +19,13 @@ the defined views.}
 \item{views}{a vector of target dataset view names (e.g.
 \code{c("mRNA", "miRNA")})}
 
+\item{learning_data}{named list that contains ...}
+
 \item{likelihoods}{a named list of data types. The list can contain
 \code{gaussian}, \code{poisson} or \code{bernoulli} depending of the data
 type. Names are the view names.}
 
-\item{verbose}{}
-
-\item{Fctrzn}{the learning dataset factorization model object
-(from \code{MOFA})}
+\item{verbose}{print or not messages - default FALSE}
 }
 \value{
 a list of initialized parameters for transfer learning
@@ -69,7 +68,7 @@ data("Trg", package = "MOTL")
 views <- c("mRNA", "miRNA", "DNAme", "SNV")
 likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
                 "DNAme" = "gaussian", "SNV" = "bernoulli")
-Fctrzn <- Lrn$Fctrzn_init
+learning_data <- Lrn$learning_data
 YTrg <- Trg$YTrg_prep
 
 TLparameter <-

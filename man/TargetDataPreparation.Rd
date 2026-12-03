@@ -36,7 +36,7 @@ set to FALSE.}
 \item{transformation}{if FALSE, no transformation. If TRUE, log2
 transformation of counts data. By default it's set to FALSE.}
 
-\item{verbose}{}
+\item{verbose}{print or not message - default FALSE}
 }
 \value{
 a list of prepared target data

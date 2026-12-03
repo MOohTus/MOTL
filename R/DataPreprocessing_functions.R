@@ -168,7 +168,7 @@ countsTransformation <- function(expdat_count, TopD) {
 #' @param expdat_meta_Lrn the list of learning set factorization metadata
 #' @param transformation if FALSE, no transformation. If TRUE, log2
 #' normalization.
-#' @param verbose
+#' @param verbose print or not messages - default FALSE
 #'
 #' @returns Preprocessed counts data for the current view
 #'
@@ -269,7 +269,7 @@ preprocessCountsData <- function(view,
 #' @param expdat_meta_Lrn the list of learning set factorization metadata
 #' @param transformation if FALSE, no transformation. If TRUE, log2
 #' transformation of counts data. By default it's set to FALSE.
-#' @param verbose
+#' @param verbose print or not message - default FALSE
 #'
 #' @returns a list of prepared target data
 #'
@@ -342,12 +342,11 @@ TargetDataPreparation <- function(views,
 #' the defined views.
 #' @param views a vector of target dataset view names (e.g.
 #' \code{c("mRNA", "miRNA")})
-#' @param Fctrzn the learning dataset factorization model object
-#' (from \code{MOFA})
+#' @param learning_data named list that contains ...
 #' @param likelihoods a named list of data types. The list can contain
 #' \code{gaussian}, \code{poisson} or \code{bernoulli} depending of the data
 #' type. Names are the view names.
-#' @param verbose
+#' @param verbose print or not messages - default FALSE
 #'
 #' @returns a list of initialized parameters for transfer learning
 #' 1. \code{YTrg} - the transposed named list of target data
@@ -369,7 +368,7 @@ TargetDataPreparation <- function(views,
 #' views <- c("mRNA", "miRNA", "DNAme", "SNV")
 #' likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
 #'                 "DNAme" = "gaussian", "SNV" = "bernoulli")
-#' Fctrzn <- Lrn$Fctrzn_init
+#' learning_data <- Lrn$learning_data
 #' YTrg <- Trg$YTrg_prep
 #'
 #' TLparameter <-
@@ -1059,11 +1058,6 @@ W0_calculation <- function(view, CenterTrg, Fctrzn, EstInts = NULL) {
 
 #' Initialization of the learning model
 #'
-#' @param viewsLrn the list of learning data views. For TCGA learning data
-#' it will be \code{c("mRNA", "miRNA", "DNAme", "SNV")}).
-#' @param likelihoodsLrn a named list of data types. The list can contain
-#' \code{gaussian}, \code{poisson} or \code{bernoulli} depending of the data
-#' type. Names are the view names.
 #' @param Fctrzn the learning dataset factorization from \code{MOFA2}.
 #' @param EstInts estimated intercept matrix
 #' @param InputModel the factorization model object of learning set

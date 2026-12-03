@@ -29,7 +29,7 @@ to FALSE.}
 \item{transformation}{if FALSE, no transformation. If TRUE, log2
 normalization.}
 
-\item{verbose}{}
+\item{verbose}{print or not messages - default FALSE}
 }
 \value{
 Preprocessed counts data for the current view
