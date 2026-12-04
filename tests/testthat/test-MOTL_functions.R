@@ -443,7 +443,7 @@ test_that("transferLearning_function", {
   TL_param_exp <- initTransferLearningParamaters(
     YTrg = YTrg_prep,
     views = views,
-    Fctrzn = Lrn_Fctrzn_init,
+    learning_data = learning_data,
     likelihoods = likelihoods)
   expect_equal(names(TL_param_exp), expected_names)
   expect_equal(TL_param_exp$YTrg, YTrg)

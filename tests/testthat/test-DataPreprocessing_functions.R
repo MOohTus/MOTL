@@ -305,6 +305,7 @@ test_that("Tau_init", {
 
 ##
 test_that("TauLn_calculation_TRUE", {
+  skip("SKIP BECAUSE INPUTMODEL NOT GIVEN")
   ## LrnSimple = TRUE / DON'T USE LrnFctrnDir TAU FILES
   ## PARAMS
   D_exp <- Lrn_Fctrzn_init@dimensions$D
