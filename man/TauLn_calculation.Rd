@@ -8,8 +8,8 @@ TauLn_calculation(
   view,
   likelihoodsLrn,
   Fctrzn,
-  LrnFctrnDir,
   Tau,
+  Expectations,
   LrnSimple = TRUE
 )
 }
@@ -23,11 +23,11 @@ type. Names are the view names.}
 \item{Fctrzn}{learning dataset factorization model object (from
 \code{MOFA})}
 
-\item{LrnFctrnDir}{directory where log(Tau) values are saved. Files
-should be named like \code{"TauLn_mRNA.csv"}.}
-
 \item{LrnSimple}{if TRUE, initialization uses the Tau values. If FALSE,
 imports values from a .csv file. By default is set to "TRUE".}
+
+\item{LrnFctrnDir}{directory where log(Tau) values are saved. Files
+should be named like \code{"TauLn_mRNA.csv"}.}
 }
 \value{
 the log(Tau) matrix for the current view

@@ -4,7 +4,7 @@
 \alias{Tau_init}
 \title{Initialization of the Tau values for each view}
 \usage{
-Tau_init(viewsLrn, Fctrzn, InputModel)
+Tau_init(viewsLrn, Fctrzn, Expectations)
 }
 \arguments{
 \item{viewsLrn}{the list of learning data views. For TCGA learning data

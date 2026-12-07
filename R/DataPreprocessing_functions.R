@@ -867,10 +867,10 @@ TargetDataPrefiltering <- function(view, YTrg_list, Fctrzn, smpls) {
 #'                     InputModel = InputModel)
 #' }
 #' @keywords internal
-Tau_init <- function(viewsLrn, Fctrzn, InputModel) {
+Tau_init <- function(viewsLrn, Fctrzn, Expectations) {
     ## Extract Tau from the factorization of the learning set
-    Tau <- rhdf5::h5read(InputModel, "expectations/Tau")
-    Tau <- Tau[match(viewsLrn, names(Tau))]
+    #Tau <- rhdf5::h5read(InputModel, "expectations/Tau")
+    Tau <- Tau[match(viewsLrn, names(Expectations$Tau))]
 
     ## For each view, transfer rownames into the corresponding Tau matrix
     for (i in seq_len(length(viewsLrn))) {
@@ -927,16 +927,17 @@ Tau_init <- function(viewsLrn, Fctrzn, InputModel) {
 TauLn_calculation <- function(view,
                               likelihoodsLrn,
                               Fctrzn,
-                              LrnFctrnDir,
                               Tau,
+                              Expectations,
                               LrnSimple = TRUE) {
     if (likelihoodsLrn[view] == "gaussian") {
         if (LrnSimple) {
             TauLn <- log(Tau[[view]]$group0[, 1])
         } else {
-            TauLn <- as.vector(utils::read.csv(file.path(
-                LrnFctrnDir, paste0("TauLn_", view, ".csv")
-            ), header = FALSE)$V1)
+            # TauLn <- as.vector(utils::read.csv(file.path(
+            #     LrnFctrnDir, paste0("TauLn_", view, ".csv")
+            # ), header = FALSE)$V1)
+            TauLn <- Expectations$TauLn[[view]]
             names(TauLn) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
         }
     } else {
@@ -994,9 +995,10 @@ WSq_calculation <- function(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE) {
     if (LrnSimple) {
         WSq <- W^2
     } else {
-        WSq <-
-            utils::read.csv(file.path(LrnFctrnDir, paste0("WSq_", view, ".csv")),
-                     header = FALSE)
+        #WSq <-
+        #    utils::read.csv(file.path(LrnFctrnDir, paste0("WSq_", view, ".csv")),
+        #             header = FALSE)
+        WSq <- Expectations$WSq[[view]]
         WSq <-
             as.matrix(WSq)[, seq_len(dim(W)[2])]
         rownames(WSq) <- rownames(W)
@@ -1345,3 +1347,39 @@ intercepts_calculation <- function(expdat_meta,
 }
 
 ## --------------------------------------------------------------
+
+
+
+
+
+
+
+readExpectationFiles <- function(views, Lrn_dir, InputModel, Fctrzn){
+    ## Init
+    Fctrzn_expectations <- list()
+
+    ## Extract Tau from the model
+    Fctrzn_expectations$Tau <- rhdf5::h5read(InputModel, "expectations/Tau")
+
+    ## Read TauLn files for each view
+    Fctrzn_expectations$TauLn <- lapply(views, function(view){
+        TauLn <- as.vector(utils::read.csv(file.path(
+            Lrn_dir, paste0("TauLn_", view, ".csv")
+        ), header = FALSE)$V1)
+        #names(TauLn) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
+        return(TauLn)
+    })
+
+    ## Read WSq files for each view
+    Fctrzn_expectations$WSq <- lapply(views, function(view){
+        # WSq <- utils::read.csv(file.path(Lrn_dir, paste0("WSq_", view, ".csv")),
+        #                        header = FALSE)
+        WSq <- utils::read.csv(file.path(Lrn_dir, paste0("WSq_", view, ".csv")),
+                               header = FALSE)
+        #rownames(WSq) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
+        return(WSq)
+    })
+
+    ## Return
+    return(Fctrzn_expectations)
+}
