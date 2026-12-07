@@ -2,18 +2,26 @@
 ##
 
 ## DIRECTORIES FOR TEST FILES
-Lrn_ModelDir <- test_path("fixtures")
+##Lrn_ModelDir <- test_path("fixtures")
 
+
+##-----------------------------------------------------------------------------
+##------------------------------------------------------- LEARNING DATASET ----
 ## LEARNING DATASET METADATA
 ## LEARNING DATASET FACTORIZATION MODEL
 ## LEARNING DATASET FACTORIZATION INITIALIZED BEFORE TRANSFER LEARNING
 load(system.file("data/Lrn.rda", package = "MOTL"))
 Lrn_meta <- Lrn$Lrn_meta
 Lrn_Fctrzn <- Lrn$Fctrzn
-Lrn_Fctrzn_init <- Lrn$Fctrzn_init
+##Lrn_Fctrzn_init <- Lrn$Fctrzn_init
 learning_data <- Lrn$learning_data
 EstInts <- Lrn$EstInts
+Expectations <- Lrn$Expectations
+##-----------------------------------------------------------------------------
 
+
+##-----------------------------------------------------------------------------
+##--------------------------------------------------------- TARGET DATASET ----
 ## TARGET DATASET METADATA
 ## TARGET DATASET LIST
 ## TARGET DATASET LIST PREPARED FOR TRANSFER LEARNING
@@ -21,16 +29,19 @@ load(system.file("data/Trg.rda", package = "MOTL"))
 Trg_meta <- Trg$Trg_meta
 YTrg_list <- Trg$YTrg_list
 YTrg_prep <- Trg$YTrg_prep
+##-----------------------------------------------------------------------------
 
+
+##-----------------------------------------------------------------------------
+##------------------------------------------------------- INPUT PARAMETERS ----
 ## PARAMETERS FOR TRANSFER LEARNING
 CenterTrg <- FALSE
-views <- c("mRNA" = "mRNA", "miRNA" = "miRNA", "DNAme" = "DNAme", "SNV" = "SNV")
+views <- learning_data$viewsLrn
+names(views) <- views
 smpls <- colnames(YTrg_list$mRNA)
-likelihoods <- Lrn_Fctrzn@model_options$likelihoods
-PoisRateCstnt <- 0.0001
+likelihoods <- learning_data$likelihoodsLrn
 
 ## TRANSFER LEARNING
-##
 load(system.file("data/TL_param.rda", package = "MOTL"))
 YTrg <- TL_param$YTrg
 Fctrzn_Lrn_W0 <- TL_param$Fctrzn_Lrn_W0
@@ -63,4 +74,10 @@ ftrs_wov <- unlist(lapply(strsplit(ftrs, "[.]"), function(x) {
 }))
 df <- data.frame(row.names = ftrs_wov, "sample1" = seq(1:100))
 Lrndat <- data.frame(row.names = Lrn_meta$ftrs_mRNA, "view" = rep("mRNA", length(Lrn_meta$ftrs_mRNA)))
+##-----------------------------------------------------------------------------
+
+
+
+
+
 

@@ -4,7 +4,7 @@
 \alias{WSq_calculation}
 \title{Initialization of the squared weight values}
 \usage{
-WSq_calculation(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE)
+WSq_calculation(view, Fctrzn, LrnSimple = TRUE)
 }
 \arguments{
 \item{view}{a character of current view name data}
@@ -12,13 +12,13 @@ WSq_calculation(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE)
 \item{Fctrzn}{learning dataset factorization model object (from
 \code{MOFA})}
 
-\item{LrnFctrnDir}{directory where \code{WSq} values are saved}
-
 \item{LrnSimple}{if TRUE, calculates the squared weight values \code{WSq}.
 If FALSE, imports values from a .csv file. By default is set to "TRUE".
 \eqn{E[W^2]} using the weight values \code{W} \eqn{E[W]}.
 If FALSE, load squared weight values from a file. By default, it's set
 to TRUE.}
+
+\item{LrnFctrnDir}{directory where \code{WSq} values are saved}
 }
 \value{
 the squared weight matrix for the current view

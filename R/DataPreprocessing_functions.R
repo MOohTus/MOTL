@@ -870,7 +870,8 @@ TargetDataPrefiltering <- function(view, YTrg_list, Fctrzn, smpls) {
 Tau_init <- function(viewsLrn, Fctrzn, Expectations) {
     ## Extract Tau from the factorization of the learning set
     #Tau <- rhdf5::h5read(InputModel, "expectations/Tau")
-    Tau <- Tau[match(viewsLrn, names(Expectations$Tau))]
+    Tau <- Expectations$Tau
+    Tau <- Tau[match(viewsLrn, names(Tau))]
 
     ## For each view, transfer rownames into the corresponding Tau matrix
     for (i in seq_len(length(viewsLrn))) {
@@ -988,7 +989,7 @@ TauLn_calculation <- function(view,
 #'
 #'
 #' @keywords internal
-WSq_calculation <- function(view, Fctrzn, LrnFctrnDir, LrnSimple = TRUE) {
+WSq_calculation <- function(view, Fctrzn, LrnSimple = TRUE) {
     ## Retrieve W from MOFA object
     W <- MOFA2::get_expectations(Fctrzn, "W")[[view]]
     ##

@@ -295,158 +295,156 @@ test_that("initTransferLearningParamaters", {
 })
 
 test_that("Tau_init", {
-  skip("SKIP BECAUSE MODEL FILE TOO LARGE FOR THE PACKAGE")
-  Tau <- Tau_init(views, Lrn_Fctrzn, Lrn_ModelFile)
-  expect_equal(nrow(Tau$mRNA$group0), Lrn_Fctrzn@dimensions$D["mRNA"][[1]])
-  expect_equal(nrow(Tau$miRNA$group0), Lrn_Fctrzn@dimensions$D["miRNA"][[1]])
-  expect_equal(nrow(Tau$DNAme$group0), Lrn_Fctrzn@dimensions$D["DNAme"][[1]])
-  expect_equal(nrow(Tau$SNV$group0), Lrn_Fctrzn@dimensions$D["SNV"][[1]])
+  ## Run function
+  Tau <- Tau_init(views, Lrn_Fctrzn, Expectations)
+
+  ## Check dimensions of matrices
+  dim_exp <- MOFA2::get_dimensions(Lrn_Fctrzn)$D
+  expect_equal(nrow(Tau$mRNA$group0), dim_exp["mRNA"][[1]])
+  expect_equal(nrow(Tau$miRNA$group0), dim_exp["miRNA"][[1]])
+  expect_equal(nrow(Tau$DNAme$group0), dim_exp["DNAme"][[1]])
+  expect_equal(nrow(Tau$SNV$group0), dim_exp["SNV"][[1]])
+
+  ## Check values
+  Tau_exp <- Expectations$Tau
+  expect_equal(as.vector(Tau$mRNA$group0), as.vector(Tau_exp$mRNA$group0))
+  expect_equal(as.vector(Tau$miRNA$group0), as.vector(Tau_exp$miRNA$group0))
+  expect_equal(as.vector(Tau$DNAme$group0), as.vector(Tau_exp$DNAme$group0))
+  expect_equal(as.vector(Tau$SNV$group0), as.vector(Tau_exp$SNV$group0))
+
+  ## Check features names
+  features_exp <- MOFA2::features_names(Lrn_Fctrzn)
+  expect_equal(rownames(Tau$mRNA$group0), features_exp$mRNA)
+  expect_equal(rownames(Tau$miRNA$group0), features_exp$miRNA)
+  expect_equal(rownames(Tau$DNAme$group0), features_exp$DNAme)
+  expect_equal(rownames(Tau$SNV$group0), features_exp$SNV)
 })
 
-##
-test_that("TauLn_calculation_TRUE", {
-  skip("SKIP BECAUSE INPUTMODEL NOT GIVEN")
-  ## LrnSimple = TRUE / DON'T USE LrnFctrnDir TAU FILES
-  ## PARAMS
-  D_exp <- Lrn_Fctrzn_init@dimensions$D
-  Tau_exp <- learning_data$Tau
-  Tau <- Tau_init(views, Lrn_Fctrzn_init, InputModel)
-  ##
-  TauLn <- lapply(views,
-                  TauLn_calculation,
-                  likelihoods,
-                  Lrn_Fctrzn_init,
-                  Lrn_ModelDir,
-                  LrnSimple = TRUE,
-                  Tau = Tau
-  )
 
-  expect_equal(length(TauLn$mRNA), D_exp["mRNA"][[1]])
-  expect_equal(TauLn$mRNA, log(Tau_exp$mRNA$group0[, 1]))
-  expect_equal(length(TauLn$miRNA), D_exp["miRNA"][[1]])
-  expect_equal(TauLn$miRNA, log(Tau_exp$miRNA$group0[, 1]))
-  expect_equal(length(TauLn$DNAme), D_exp["DNAme"][[1]])
-  expect_equal(TauLn$DNAme, log(Tau_exp$DNAme$group0[, 1]))
+test_that("TauLn_calculation_TRUE", {
+  ## LrnSimple = TRUE / DON'T USE calculated expectations
+  ## Inputs
+  Tau <- Tau_init(views, Lrn_Fctrzn, Expectations)
+
+  ## Run function
+  TauLn <- lapply(views, TauLn_calculation, likelihoods, Lrn_Fctrzn, Tau, Expectations, LrnSimple = TRUE)
+
+  ## Check dimensions
+  dim_exp <- MOFA2::get_dimensions(Lrn_Fctrzn)$D
+  expect_equal(length(TauLn$mRNA), dim_exp["mRNA"][[1]])
+  expect_equal(length(TauLn$miRNA), dim_exp["miRNA"][[1]])
+  expect_equal(length(TauLn$DNAme), dim_exp["DNAme"][[1]])
+
+  ## Check values
+  TauLn_exp <- learning_data$TauLn
+  expect_equal(TauLn$mRNA, TauLn_exp$mRNA)
+  expect_equal(TauLn$miRNA, TauLn_exp$miRNA)
+  expect_equal(TauLn$DNAme, TauLn_exp$DNAme)
   expect_equal(TauLn$SNV, numeric())
 })
 
 test_that("TauLn_calculation_FALSE", {
-  ## LrnSimple = FALSE / USE LrnFctrnDir TAU FILES
-  mRNA <- TauLn_calculation(
-    view = "mRNA",
-    likelihoods,
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(length(mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
-  miRNA <- TauLn_calculation(
-    view = "miRNA",
-    likelihoods,
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(length(miRNA), Lrn_Fctrzn_init@dimensions$D["miRNA"][[1]])
-  DNAme <- TauLn_calculation(
-    view = "DNAme",
-    likelihoods,
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(length(DNAme), Lrn_Fctrzn_init@dimensions$D["DNAme"][[1]])
-  SNV <- TauLn_calculation(
-    view = "SNV",
-    likelihoods,
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(SNV, numeric())
+  ## LrnSimple = FALSE / USE calculated expectations
+  ## Inputs
+  Tau <- Tau_init(views, Lrn_Fctrzn, Expectations)
+
+  ## Run function
+  TauLn <- lapply(views, TauLn_calculation, likelihoods, Lrn_Fctrzn, Tau, Expectations, LrnSimple = FALSE)
+
+  ## Check dimensions
+  expect_equal(length(TauLn$mRNA), length(Expectations$TauLn$mRNA))
+  expect_equal(length(TauLn$miRNA), length(Expectations$TauLn$miRNA))
+  expect_equal(length(TauLn$DNAme), length(Expectations$TauLn$DNAme))
+
+  ## Check values
+  TauLn_exp <- Expectations$TauLn
+  expect_equal(as.vector(TauLn$mRNA), as.vector(TauLn_exp$mRNA))
+  expect_equal(as.vector(TauLn$miRNA), as.vector(TauLn_exp$miRNA))
+  expect_equal(as.vector(TauLn$DNAme), as.vector(TauLn_exp$DNAme))
+  expect_equal(TauLn$SNV, numeric())
+
+  ## Check features names
+  features_exp <- MOFA2::features_names(Lrn_Fctrzn)
+  expect_equal(names(TauLn$mRNA), features_exp$mRNA)
+  expect_equal(names(TauLn$miRNA), features_exp$miRNA)
+  expect_equal(names(TauLn$DNAme), features_exp$DNAme)
 })
+
 
 test_that("WSq_calculation_TRUE", {
-  ## LrnSimple = TRUE / DON'T USE LrnFctrnDir W FILES
-  WSq <- lapply(views,
-                WSq_calculation,
-                Lrn_Fctrzn_init,
-                Lrn_ModelDir,
-                LrnSimple = TRUE
-  )
-  expect_equal(nrow(WSq$mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
-  expect_equal(WSq$mRNA, Lrn_Fctrzn_init@expectations$W[["mRNA"]]^2)
-  expect_equal(nrow(WSq$miRNA), Lrn_Fctrzn_init@dimensions$D["miRNA"][[1]])
-  expect_equal(WSq$miRNA, Lrn_Fctrzn_init@expectations$W[["miRNA"]]^2)
-  expect_equal(nrow(WSq$DNAme), Lrn_Fctrzn_init@dimensions$D["DNAme"][[1]])
-  expect_equal(WSq$DNAme, Lrn_Fctrzn_init@expectations$W[["DNAme"]]^2)
-  expect_equal(nrow(WSq$SNV), Lrn_Fctrzn_init@dimensions$D["SNV"][[1]])
-  expect_equal(WSq$SNV, Lrn_Fctrzn_init@expectations$W[["SNV"]]^2)
+  ## LrnSimple = TRUE / DON'T USE calculated expectations
+  ## Run function
+  WSq <- lapply(views, WSq_calculation, Lrn_Fctrzn, LrnSimple = TRUE)
+
+  ## Check dimensions
+  W_exp <- MOFA2::get_expectations(Lrn_Fctrzn, "W")
+  expect_equal(dim(WSq$mRNA), dim(W_exp$mRNA))
+  expect_equal(dim(WSq$miRNA), dim(W_exp$miRNA))
+  expect_equal(dim(WSq$DNAme), dim(W_exp$DNAme))
+  expect_equal(dim(WSq$SNV), dim(W_exp$SNV))
+
+  ## Check values
+  expect_equal(WSq$mRNA, W_exp[["mRNA"]]^2)
+  expect_equal(WSq$miRNA, W_exp[["miRNA"]]^2)
+  expect_equal(WSq$DNAme, W_exp[["DNAme"]]^2)
+  expect_equal(WSq$SNV, W_exp[["SNV"]]^2)
 })
+
 
 test_that("WSq_calculation_FALSE", {
-  ## LrnSimple = FALSE / USE LrnFctrnDir W FILES
-  mRNA <- WSq_calculation(
-    view = "mRNA",
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(nrow(mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
-  miRNA <- WSq_calculation(
-    view = "miRNA",
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(nrow(miRNA), Lrn_Fctrzn_init@dimensions$D["miRNA"][[1]])
-  DNAme <- WSq_calculation(
-    view = "DNAme",
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(nrow(DNAme), Lrn_Fctrzn_init@dimensions$D["DNAme"][[1]])
-  SNV <- WSq_calculation(
-    view = "SNV",
-    Lrn_Fctrzn_init,
-    Lrn_ModelDir,
-    LrnSimple = FALSE
-  )
-  expect_equal(nrow(SNV), Lrn_Fctrzn_init@dimensions$D["SNV"][[1]])
+  ## LrnSimple = FALSE / USE calculated expectations
+  ## Run function
+  WSq <- lapply(views, WSq_calculation, Lrn_Fctrzn, LrnSimple = FALSE)
+
+  ## Check dimensions
+  WSq_exp <- Expectations$WSq
+  expect_equal(dim(WSq$mRNA), dim(WSq_exp$mRNA))
+  expect_equal(dim(WSq$miRNA), dim(WSq_exp$miRNA))
+  expect_equal(dim(WSq$DNAme), dim(WSq_exp$DNAme))
+  expect_equal(dim(WSq$SNV), dim(WSq_exp$SNV))
+
+  ## Check values
+  expect_equal(as.vector(WSq$mRNA), unlist(WSq_exp$mRNA, use.names = FALSE))
+  expect_equal(as.vector(WSq$miRNA), unlist(WSq_exp$miRNA, use.names = FALSE))
+  expect_equal(as.vector(WSq$DNAme), unlist(WSq_exp$DNAme, use.names = FALSE))
+  expect_equal(as.vector(WSq$SNV), unlist(WSq_exp$SNV, use.names = FALSE))
 })
 
-test_that("W0_calculation_FALSE", {
-  ## CenterTrg = FALSE
-  W0 <- lapply(views,
-               W0_calculation,
-               CenterTrg = FALSE,
-               Lrn_Fctrzn_init,
-               EstInts
-  )
-  expect_equal(length(W0$mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
-  expect_equal(length(W0$miRNA), Lrn_Fctrzn_init@dimensions$D["miRNA"][[1]])
-  expect_equal(length(W0$DNAme), Lrn_Fctrzn_init@dimensions$D["DNAme"][[1]])
-  expect_equal(length(W0$SNV), Lrn_Fctrzn_init@dimensions$D["SNV"][[1]])
-})
 
 test_that("W0_calculation_TRUE", {
-  ## CenterTrg = TRUE
-  W0 <- lapply(views,
-               W0_calculation,
-               CenterTrg = TRUE,
-               Lrn_Fctrzn_init,
-               EstInts = NULL
-  )
-  expect_equal(length(W0$mRNA), Lrn_Fctrzn_init@dimensions$D["mRNA"][[1]])
+  ## CenterTrg = TRUE / Calculated from W matrices
+  ## Run function
+  W0 <- lapply(views, W0_calculation, CenterTrg = TRUE, Lrn_Fctrzn, EstInts = NULL)
+
+  ## Check dimensions
+  dim_exp <- MOFA2::get_dimensions(Lrn_Fctrzn)$D
+  expect_equal(length(W0$mRNA), dim_exp[["mRNA"]])
+  expect_equal(length(W0$miRNA), dim_exp[["miRNA"]])
+  expect_equal(length(W0$DNAme), dim_exp[["DNAme"]])
+  expect_equal(length(W0$SNV), dim_exp[["SNV"]])
+
+  ## Check values
   expect_equal(sum(W0$mRNA), 0)
-  expect_equal(length(W0$miRNA), Lrn_Fctrzn_init@dimensions$D["miRNA"][[1]])
   expect_equal(sum(W0$miRNA), 0)
-  expect_equal(length(W0$DNAme), Lrn_Fctrzn_init@dimensions$D["DNAme"][[1]])
   expect_equal(sum(W0$DNAme), 0)
-  expect_equal(length(W0$SNV), Lrn_Fctrzn_init@dimensions$D["SNV"][[1]])
   expect_equal(sum(W0$SNV), 0)
 })
+
+
+test_that("W0_calculation_FALSE", {
+  ## CenterTrg = FALSE / Calculated from Estimated intercepts
+  ## Run function
+  W0 <- lapply(views, W0_calculation, CenterTrg = FALSE, Lrn_Fctrzn, EstInts = EstInts)
+
+  ## Check values
+  W0_exp <- EstInts$Intercepts
+  expect_equal(W0$mRNA, W0_exp$mRNA)
+  expect_equal(W0$miRNA, W0_exp$miRNA)
+  expect_equal(W0$DNAme, W0_exp$DNAme)
+  expect_equal(W0$SNV, W0_exp$SNV)
+})
+
+
 
 test_that("intercepts_calculation", {
   skip("SKIP BECAUSE DATA FILE ARE NOT STORED IN THE PACKAGE")
