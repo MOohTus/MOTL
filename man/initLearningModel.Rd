@@ -4,25 +4,15 @@
 \alias{initLearningModel}
 \title{Initialization of the learning model}
 \usage{
-initLearningModel(
-  Fctrzn,
-  EstInts,
-  InputModel,
-  LrnFctrnDir,
-  CenterTrg,
-  LrnSimple = TRUE
-)
+initLearningModel(Fctrzn, EstInts, Expectations, CenterTrg, LrnSimple = TRUE)
 }
 \arguments{
 \item{Fctrzn}{the learning dataset factorization from \code{MOFA2}.}
 
 \item{EstInts}{estimated intercept matrix}
 
-\item{InputModel}{the factorization model object of learning set
+\item{Expectations}{the factorization model object of learning set
 \code{MOFA2}}
-
-\item{LrnFctrnDir}{directory where log(Tau) values are saved. Files
-should be named like \code{"TauLn_mRNA.csv"}.}
 
 \item{CenterTrg}{if FALSE, use the estimated feature weight intercept
 from the \code{EstimatedIntercepts.rds} file. If TRUE, don't use the

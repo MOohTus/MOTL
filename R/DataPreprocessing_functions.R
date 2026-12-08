@@ -989,7 +989,7 @@ TauLn_calculation <- function(view,
 #'
 #'
 #' @keywords internal
-WSq_calculation <- function(view, Fctrzn, LrnSimple = TRUE) {
+WSq_calculation <- function(view, Fctrzn, Expectations, LrnSimple = TRUE) {
     ## Retrieve W from MOFA object
     W <- MOFA2::get_expectations(Fctrzn, "W")[[view]]
     ##
@@ -1063,10 +1063,8 @@ W0_calculation <- function(view, CenterTrg, Fctrzn, EstInts = NULL) {
 #'
 #' @param Fctrzn the learning dataset factorization from \code{MOFA2}.
 #' @param EstInts estimated intercept matrix
-#' @param InputModel the factorization model object of learning set
+#' @param Expectations the factorization model object of learning set
 #' \code{MOFA2}
-#' @param LrnFctrnDir directory where log(Tau) values are saved. Files
-#' should be named like \code{"TauLn_mRNA.csv"}.
 #' @param CenterTrg if FALSE, use the estimated feature weight intercept
 #' from the \code{EstimatedIntercepts.rds} file. If TRUE, don't use the
 #' estimated feature weight intercept.
@@ -1078,16 +1076,16 @@ W0_calculation <- function(view, CenterTrg, Fctrzn, EstInts = NULL) {
 #'
 #'
 #' @export
-initLearningModel <- function(Fctrzn, EstInts, InputModel, LrnFctrnDir, CenterTrg, LrnSimple = TRUE){
+initLearningModel <- function(Fctrzn, EstInts, Expectations, CenterTrg, LrnSimple = TRUE){
 
     ## Retrieve information from the learning dataset factorization object
     viewsLrn <- MOFA2::views_names(Fctrzn)
     likelihoodsLrn <- MOFA2::get_default_model_options(Fctrzn)$likelihoods
 
     ## Initialisation
-    Tau <- Tau_init(viewsLrn, Fctrzn, InputModel)
-    TauLn <- sapply(viewsLrn, TauLn_calculation, likelihoodsLrn, Fctrzn, LrnFctrnDir, Tau)
-    WSq <- sapply(viewsLrn, WSq_calculation, Fctrzn, LrnFctrnDir)
+    Tau <- Tau_init(viewsLrn, Fctrzn, Expectations)
+    TauLn <- sapply(viewsLrn, TauLn_calculation, likelihoodsLrn, Fctrzn, Tau, Expectations, LrnSimple)
+    WSq <- sapply(viewsLrn, WSq_calculation, Fctrzn, Expectations, LrnSimple)
     W0 <- sapply(viewsLrn, W0_calculation, CenterTrg, Fctrzn, EstInts)
 
     ## Init learning_data list
