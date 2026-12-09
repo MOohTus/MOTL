@@ -35,7 +35,7 @@ YTrg_prep <- Trg$YTrg_prep
 ##-----------------------------------------------------------------------------
 ##------------------------------------------------------- INPUT PARAMETERS ----
 ## PARAMETERS FOR TRANSFER LEARNING
-CenterTrg <- FALSE
+CenterTrg <- TRUE
 views <- learning_data$viewsLrn
 names(views) <- views
 smpls <- colnames(YTrg_list$mRNA)

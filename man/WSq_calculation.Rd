@@ -4,7 +4,7 @@
 \alias{WSq_calculation}
 \title{Initialization of the squared weight values}
 \usage{
-WSq_calculation(view, Fctrzn, Expectations, LrnSimple = TRUE)
+WSq_calculation(view, Fctrzn, Expectations = NULL, LrnSimple = TRUE)
 }
 \arguments{
 \item{view}{a character of current view name data}

@@ -4,7 +4,13 @@
 \alias{initLearningModel}
 \title{Initialization of the learning model}
 \usage{
-initLearningModel(Fctrzn, EstInts, Expectations, CenterTrg, LrnSimple = TRUE)
+initLearningModel(
+  Fctrzn,
+  EstInts = NULL,
+  Expectations,
+  CenterTrg = TRUE,
+  LrnSimple = TRUE
+)
 }
 \arguments{
 \item{Fctrzn}{the learning dataset factorization from \code{MOFA2}.}

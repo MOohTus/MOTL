@@ -4,7 +4,7 @@
 \alias{W0_calculation}
 \title{Initialization of feature weight intercept values}
 \usage{
-W0_calculation(view, CenterTrg, Fctrzn, EstInts = NULL)
+W0_calculation(view, CenterTrg = TRUE, Fctrzn, EstInts = NULL)
 }
 \arguments{
 \item{view}{a character of current view name data}

@@ -989,7 +989,7 @@ TauLn_calculation <- function(view,
 #'
 #'
 #' @keywords internal
-WSq_calculation <- function(view, Fctrzn, Expectations, LrnSimple = TRUE) {
+WSq_calculation <- function(view, Fctrzn, Expectations = NULL, LrnSimple = TRUE) {
     ## Retrieve W from MOFA object
     W <- MOFA2::get_expectations(Fctrzn, "W")[[view]]
     ##
@@ -1043,7 +1043,7 @@ WSq_calculation <- function(view, Fctrzn, Expectations, LrnSimple = TRUE) {
 #'
 #'
 #' @keywords internal
-W0_calculation <- function(view, CenterTrg, Fctrzn, EstInts = NULL) {
+W0_calculation <- function(view, CenterTrg = TRUE, Fctrzn, EstInts = NULL) {
     if (CenterTrg) {
         W0 <- MOFA2::get_expectations(Fctrzn, "W")[[view]][, 1] * 0
     } else {
@@ -1076,7 +1076,7 @@ W0_calculation <- function(view, CenterTrg, Fctrzn, EstInts = NULL) {
 #'
 #'
 #' @export
-initLearningModel <- function(Fctrzn, EstInts, Expectations, CenterTrg, LrnSimple = TRUE){
+initLearningModel <- function(Fctrzn, EstInts = NULL, Expectations, CenterTrg = TRUE, LrnSimple = TRUE){
 
     ## Retrieve information from the learning dataset factorization object
     viewsLrn <- MOFA2::views_names(Fctrzn)

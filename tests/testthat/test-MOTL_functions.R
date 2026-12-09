@@ -87,76 +87,40 @@ test_that("Tau_calculation", {
   expect_equal(Tau_m, (1 / 2) * (1 / Zeta$miRNA) * tanh(Zeta$miRNA / 2))
 })
 
+
 test_that("YGauss_calculation", {
-  views = c("mRNA" = "mRNA", "miRNA" = "miRNA")
-  likelihoods <- list("mRNA" = "gaussian", "miRNA" = "bernoulli")
-  E_ZE_W <- lapply(
-    views,
-    E_ZE_W_update,
-    TL_param$ZMu_0,
-    TL_param$ZMu,
-    TL_param$Fctrzn_Lrn_W0,
-    TL_param$Fctrzn_Lrn_W
-  )
-  E_Z_SqE_W_Sq <- lapply(
-    views,
-    E_Z_SqE_W_Sq_update,
-    TL_param$ZMu_0,
-    TL_param$ZMu,
-    TL_param$Fctrzn_Lrn_W0,
-    TL_param$Fctrzn_Lrn_W
-  )
-  E_ZSqE_WSq <- lapply(
-    views,
-    E_ZSqE_WSq_update,
-    TL_param$ZMu_0,
-    TL_param$ZMuSq,
-    TL_param$Fctrzn_Lrn_W0,
-    TL_param$Fctrzn_Lrn_WSq
-  )
-  E_ZWSq <- lapply(
-    views,
-    E_ZWSq_update,
-    E_ZE_W,
-    TL_param$ZMuSq,
-    E_Z_SqE_W_Sq,
-    E_ZSqE_WSq
-  )
-  Zeta <- lapply(
-    views,
-    Zeta_calculation,
-    likelihoods,
-    E_ZWSq,
-    E_ZE_W
-  )
-  Tau_m <- lapply(
-    views,
-    Tau_calculation,
-    likelihoods,
-    Zeta,
-    TL_param$Tau
-  )
-  YGauss <- YGauss_calculation(
-    "mRNA",
-    likelihoods,
-    TL_param$YTrg,
-    Zeta,
-    Tau_m,
-    CenterTrg,
-    PoisRateCstnt
-  )
-  expect_equal(YGauss, TL_param$YTrg$mRNA)
-  YGauss <- YGauss_calculation(
-    "miRNA",
-    likelihoods,
-    TL_param$YTrg,
-    Zeta,
-    Tau_m,
-    CenterTrg,
-    PoisRateCstnt
-  )
-  expect_equal(YGauss, (2 * TL_param$YTrg$miRNA - 1) / (2 * Tau_m$miRNA))
+  ## Inputs
+  PoisRateCstnt = 0.0001
+  views = c("mRNA" = "mRNA", "miRNA" = "miRNA", "DNAme" = "DNAme")
+  likelihoods <- list("mRNA" = "gaussian", "miRNA" = "bernoulli", "DNAme" = "poisson")
+  E_ZE_W <- lapply(views, E_ZE_W_update, TL_param$ZMu_0, TL_param$ZMu, TL_param$Fctrzn_Lrn_W0, TL_param$Fctrzn_Lrn_W)
+  E_Z_SqE_W_Sq <- lapply(views, E_Z_SqE_W_Sq_update, TL_param$ZMu_0, TL_param$ZMu, TL_param$Fctrzn_Lrn_W0, TL_param$Fctrzn_Lrn_W)
+  E_ZSqE_WSq <- lapply(views, E_ZSqE_WSq_update, TL_param$ZMu_0, TL_param$ZMuSq, TL_param$Fctrzn_Lrn_W0, TL_param$Fctrzn_Lrn_WSq)
+  E_ZWSq <- lapply(views, E_ZWSq_update, E_ZE_W, TL_param$ZMuSq, E_Z_SqE_W_Sq, E_ZSqE_WSq)
+  Zeta <- lapply(views, Zeta_calculation, likelihoods, E_ZWSq, E_ZE_W)
+  Tau_m <- lapply(views, Tau_calculation, likelihoods, Zeta, TL_param$Tau)
+
+  ## Run function - CenterTrg = FALSE and gaussian
+  YGauss_exp <- TL_param$YTrg$mRNA
+  YGauss <- YGauss_calculation("mRNA", likelihoods, TL_param$YTrg, Zeta, Tau_m, CenterTrg = FALSE, PoisRateCstnt)
+  expect_equal(YGauss, YGauss_exp)
+
+  ## Run function - CenterTrg = TRUE and gaussian
+  YGauss_exp <- sweep(YGauss_exp, 2, as.vector(colMeans(YGauss_exp, na.rm = TRUE)), "-")
+  YGauss <- YGauss_calculation("mRNA", likelihoods, TL_param$YTrg, Zeta, Tau_m, CenterTrg = TRUE, PoisRateCstnt)
+  expect_equal(YGauss, YGauss_exp)
+
+  ## Run function - CenterTrg = FALSE and bernouilli
+  YGauss_exp <- (2 * TL_param$YTrg$miRNA - 1) / (2 * Tau_m$miRNA)
+  YGauss <- YGauss_calculation("miRNA", likelihoods, TL_param$YTrg, Zeta, Tau_m, CenterTrg = FALSE, PoisRateCstnt)
+  expect_equal(YGauss, YGauss_exp)
+
+  ## Run function - CenterTrg = FALSE and poisson
+  YGauss_exp <- Zeta$DNAme - stats::plogis(Zeta$DNAme) * (1 - TL_param$YTrg$DNAme / (log(1 + exp(Zeta$DNAme)) + PoisRateCstnt)) / Tau_m$DNAme
+  YGauss <- YGauss_calculation("DNAme", likelihoods, TL_param$YTrg, Zeta, Tau_m, CenterTrg = FALSE, PoisRateCstnt)
+  expect_equal(YGauss, YGauss_exp)
 })
+
 
 test_that("ZVar_calculation", {
   # ASK_DAVID - matrix looks strange - number inside are same
@@ -230,97 +194,29 @@ test_that("ZMu_calculation", {
   expect_equal(length(ZMu_m), length(TL_param$ZMu_0))
 })
 
+
 test_that("ELBO_calculation", {
-  likelihoods <- list(
-    "mRNA" = "gaussian",
-    "miRNA" = "gaussian",
-    "DNAme" = "poisson",
-    "SNV" = "bernoulli"
-  )
-  E_ZE_W <- lapply(
-    views,
-    E_ZE_W_update,
-    TL_param$ZMu_0,
-    TL_param$ZMu,
-    TL_param$Fctrzn_Lrn_W0,
-    TL_param$Fctrzn_Lrn_W
-  )
-  E_Z_SqE_W_Sq <- lapply(
-    views,
-    E_Z_SqE_W_Sq_update,
-    TL_param$ZMu_0,
-    TL_param$ZMu,
-    TL_param$Fctrzn_Lrn_W0,
-    TL_param$Fctrzn_Lrn_W
-  )
-  E_ZSqE_WSq <- lapply(
-    views,
-    E_ZSqE_WSq_update,
-    TL_param$ZMu_0,
-    TL_param$ZMuSq,
-    TL_param$Fctrzn_Lrn_W0,
-    TL_param$Fctrzn_Lrn_WSq
-  )
-  E_ZWSq <- lapply(
-    views,
-    E_ZWSq_update,
-    E_ZE_W,
-    TL_param$ZMuSq,
-    E_Z_SqE_W_Sq,
-    E_ZSqE_WSq
-  )
+  ## Inputs
+  PoisRateCstnt <- 0.0001
+  likelihoods <- list("mRNA" = "gaussian", "miRNA" = "gaussian", "DNAme" = "poisson", "SNV" = "bernoulli")
+  E_ZE_W <- lapply(views, E_ZE_W_update, TL_param$ZMu_0, TL_param$ZMu, TL_param$Fctrzn_Lrn_W0, TL_param$Fctrzn_Lrn_W)
+  E_Z_SqE_W_Sq <- lapply(views, E_Z_SqE_W_Sq_update, TL_param$ZMu_0, TL_param$ZMu, TL_param$Fctrzn_Lrn_W0, TL_param$Fctrzn_Lrn_W)
+  E_ZSqE_WSq <- lapply(views, E_ZSqE_WSq_update, TL_param$ZMu_0, TL_param$ZMuSq, TL_param$Fctrzn_Lrn_W0, TL_param$Fctrzn_Lrn_WSq)
+  E_ZWSq <- lapply(views, E_ZWSq_update, E_ZE_W, TL_param$ZMuSq, E_Z_SqE_W_Sq, E_ZSqE_WSq)
   Zeta <- lapply(views, Zeta_calculation, likelihoods, E_ZWSq, E_ZE_W)
   Tau_m <- lapply(views, Tau_calculation, likelihoods, Zeta, TL_param$Tau)
-  YGauss <- lapply(
-    views,
-    YGauss_calculation,
-    likelihoods,
-    TL_param$YTrg,
-    Zeta,
-    Tau_m,
-    CenterTrg,
-    PoisRateCstnt
-  )
-  ELBO_L <- ELBO_calculation(
-    view = "mRNA",
-    likelihoods,
-    TL_param$Tau,
-    TL_param$TauLn,
-    E_ZWSq,
-    E_ZE_W,
-    Zeta,
-    TL_param$YTrg,
-    YGauss,
-    PoisRateCstnt
-  )
+  YGauss <- lapply(views, YGauss_calculation, likelihoods, TL_param$YTrg, Zeta, Tau_m, CenterTrg, PoisRateCstnt)
+  ## Run function - mRNA
+  ELBO_L <- ELBO_calculation(view = "mRNA", likelihoods, TL_param$Tau, TL_param$TauLn, E_ZWSq, E_ZE_W, Zeta, TL_param$YTrg, YGauss, PoisRateCstnt)
   expect_contains(ELBO_L, numeric())
-  ELBO_L <- ELBO_calculation(
-    view = "miRNA",
-    likelihoods,
-    TL_param$Tau,
-    TL_param$TauLn,
-    E_ZWSq,
-    E_ZE_W,
-    Zeta,
-    TL_param$YTrg,
-    YGauss,
-    PoisRateCstnt
-  )
+  ## Run function - miRNA
+  ELBO_L <- ELBO_calculation(view = "miRNA", likelihoods, TL_param$Tau, TL_param$TauLn, E_ZWSq, E_ZE_W, Zeta, TL_param$YTrg, YGauss, PoisRateCstnt)
   expect_contains(ELBO_L, numeric())
-  ELBO_L <- ELBO_calculation(
-    view = "DNAme",
-    likelihoods,
-    TL_param$Tau,
-    TL_param$TauLn,
-    E_ZWSq,
-    E_ZE_W,
-    Zeta,
-    TL_param$YTrg,
-    YGauss,
-    PoisRateCstnt
-  )
+  ## Run function - DNAme
+  ELBO_L <- ELBO_calculation(view = "DNAme", likelihoods, TL_param$Tau, TL_param$TauLn, E_ZWSq, E_ZE_W, Zeta, TL_param$YTrg, YGauss, PoisRateCstnt)
   expect_contains(ELBO_L, numeric())
 })
+
 
 test_that("E_ZE_W_update", {
   E_ZE_W <- E_ZE_W_update(
@@ -429,28 +325,34 @@ test_that("VarExplFun", {
   expect_equal(dim(YGauss), dim(YTrg$SNV))
 })
 
+
 test_that("transferLearning_function", {
-  expected_names <- c("YTrg",
-                      "Fctrzn_Lrn_W0",
-                      "Fctrzn_Lrn_W",
-                      "Fctrzn_Lrn_WSq",
-                      "Tau",
-                      "TauLn" )
-  likelihoods <- c("mRNA" = "gaussian",
-                   "miRNA" = "gaussian",
-                   "DNAme" = "poisson",
-                   "SNV" = "bernoulli")
-  TL_param_exp <- initTransferLearningParamaters(
+  ## Inputs
+  likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian", "DNAme" = "poisson", "SNV" = "bernoulli")
+
+  ## Run function
+  TL_param_actual <- initTransferLearningParamaters(
     YTrg = YTrg_prep,
     views = views,
     learning_data = learning_data,
     likelihoods = likelihoods)
-  expect_equal(names(TL_param_exp), expected_names)
-  expect_equal(TL_param_exp$YTrg, YTrg)
-  expect_equal(TL_param_exp$Fctrzn_Lrn_W0, Fctrzn_Lrn_W0)
-  expect_equal(TL_param_exp$Fctrzn_Lrn_W, Fctrzn_Lrn_W)
-  expect_equal(TL_param_exp$Fctrzn_Lrn_WSq, Fctrzn_Lrn_WSq)
-  expect_equal(TL_param_exp$Tau, TL_param$Tau)
-  expect_equal(TL_param_exp$TauLn, TL_param$TauLn)
+
+  ## Check names of the list
+  expected_names <- c("YTrg",
+                      "Fctrzn_Lrn_W0",
+                      "Fctrzn_Lrn_W",
+                      "Fctrzn_Lrn_WSq",
+                      "Fctrzn_Lrn_Z",
+                      "Tau",
+                      "TauLn" )
+  expect_equal(names(TL_param_actual), expected_names)
+
+  ## Check each object of the list
+  expect_equal(TL_param_actual$YTrg, YTrg)
+  expect_equal(TL_param_actual$Fctrzn_Lrn_W0, Fctrzn_Lrn_W0)
+  expect_equal(TL_param_actual$Fctrzn_Lrn_W, Fctrzn_Lrn_W)
+  expect_equal(TL_param_actual$Fctrzn_Lrn_WSq, Fctrzn_Lrn_WSq)
+  expect_equal(TL_param_actual$Tau, TL_param$Tau)
+  expect_equal(TL_param_actual$TauLn, TL_param$TauLn)
 })
 

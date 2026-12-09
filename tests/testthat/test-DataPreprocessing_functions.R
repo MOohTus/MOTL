@@ -4,7 +4,7 @@ test_that("TCGATargetDataPrefiltering", {
     brcds_SS = Trg$brcds_SS,
     SS = 1,
     YTrg_list,
-    Lrn_Fctrzn_init
+    Lrn_Fctrzn
   )
   expect_equal(class(YTrg_mRNA),
                class(SummarizedExperiment::SummarizedExperiment()))
@@ -16,7 +16,7 @@ test_that("TCGATargetDataPrefiltering", {
     brcds_SS = Trg$brcds_SS,
     SS = 1,
     YTrg_list,
-    Lrn_Fctrzn_init
+    Lrn_Fctrzn
   )
   expect_equal(class(YTrg_miRNA),
                class(SummarizedExperiment::SummarizedExperiment()))
@@ -29,7 +29,7 @@ test_that("TCGATargetDataPrefiltering", {
     brcds_SS = Trg$brcds_SS,
     SS = 1,
     YTrg_list,
-    Lrn_Fctrzn_init
+    Lrn_Fctrzn
   )
   expect_equal(class(YTrg_DNAme),
                class(SummarizedExperiment::SummarizedExperiment()))
@@ -41,7 +41,7 @@ test_that("TCGATargetDataPrefiltering", {
     brcds_SS = Trg$brcds_SS,
     SS = 1,
     YTrg_list,
-    Lrn_Fctrzn_init
+    Lrn_Fctrzn
   )
   expect_equal(class(YTrg_SNV), class(matrix()))
   expect_equal(dim(YTrg_SNV)[[1]], sum(matrixStats::rowVars(YTrg_list$SNV) > 0))
@@ -394,7 +394,7 @@ test_that("WSq_calculation_TRUE", {
 test_that("WSq_calculation_FALSE", {
   ## LrnSimple = FALSE / USE calculated expectations
   ## Run function
-  WSq <- lapply(views, WSq_calculation, Lrn_Fctrzn, LrnSimple = FALSE)
+  WSq <- lapply(views, WSq_calculation, Lrn_Fctrzn, Expectations, LrnSimple = FALSE)
 
   ## Check dimensions
   WSq_exp <- Expectations$WSq
