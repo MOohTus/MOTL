@@ -51,14 +51,21 @@ library("MOFA2")
 
 data("Lrn", package = "MOTL")
 
-Fctrzn <- Lrn$Fctrzn_init
+viewsLrn <- c("mRNA", "miRNA", "DNAme", "SNV")
 likelihoodsLrn <- get_default_model_options(Fctrzn)$likelihoods
+Fctrzn <- Lrn$Fctrzn
+Expectations <- Lrn$Expectations
 
-TauLn_mRNA = TauLn_calculation(view = "mRNA",
+Tau <- MOTL:::Tau_init(viewsLrn = viewsLrn,
+                    Fctrzn = Fctrzn,
+                    Expectations = Expectations)
+
+TauLn_mRNA <- MOTL:::TauLn_calculation(view = "mRNA",
                                 likelihoodsLrn = likelihoodsLrn,
                                 Fctrzn = Fctrzn,
-                                LrnSimple = TRUE,
-                                LrnFctrnDir = LrnFctrnDir)
+                                Tau = Tau,
+                                Expectations = Expectations,
+                                LrnSimple = TRUE)
 
 
 }

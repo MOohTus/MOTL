@@ -49,7 +49,7 @@ function with log2.
 data("Lrn", package = "MOTL")
 data("Trg", package = "MOTL")
 
-expdat_meta_Lrn <- Lrn$Fctrzn@data
+expdat_meta_Lrn <- Lrn$Lrn_meta
 YTrg_list <- Trg$YTrg_list
 
 mRNA <- preprocessCountsData(view = "mRNA", YTrg_list = YTrg_list,

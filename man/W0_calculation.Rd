@@ -37,9 +37,9 @@ matrix. The weight matrix is set to zero.
 data("Lrn", package = "MOTL")
 
 Fctrzn <- Lrn$Fctrzn
-EstInts <- readRDS(file.path(LrnFctrnDir, "EstimatedIntercepts.rds"))
+EstInts <- Lrn$EstInts
 
-W0_mRNA = W0_calculation(view = "mRNA",
+W0_mRNA <- MOTL:::W0_calculation(view = "mRNA",
                             CenterTrg = TRUE,
                             Fctrzn = Fctrzn,
                             EstInts = NULL)

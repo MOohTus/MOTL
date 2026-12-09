@@ -146,25 +146,19 @@ To create the \code{TL_param} variable, see the
 }
 \examples{
 
-\dontrun{
 
 data("TL_param", package = "MOTL")
 
-ss_start_time <- Sys.time()
-minFactors <- 13
+views <- c("mRNA", "miRNA")
+likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
+                 "DNAme" = "gaussian", "SNV" = "bernoulli")
 MaxIterations <- 10
 
-TL_data <- transferLearning_function(TL_param, MaxIterations,
-                                    MinIterations, minFactors,
-                                    views, likelihoods, Fctrzn,
-                                    StartDropFactor, FreqDropFactor,
-                                    StartELBO, FreqELBO,
-                                    DropFactorTH, ConvergenceIts,
-                                    ConvergenceTH,
-                                    CenterTrg, PoisRateCstnt = 0.0001,
-                                    ss_start_time = NULL,
-                                    outputDir = "./")
-}
+TL_data <- transferLearning_function(TL_param,
+                                     views,
+                                     likelihoods,
+                                     MaxIterations)
+names(TL_data)
 
 
 }

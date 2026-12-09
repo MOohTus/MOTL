@@ -24,18 +24,16 @@ Extract the Tau matrix from the MOFA object \code{Fctrzn} for each view.
 More explanation about Tau.
 }
 \examples{
-\dontrun{
 
-library("MOFA2")
+data("Lrn", package = "MOTL")
 
 viewsLrn <- c("mRNA", "miRNA", "DNAme", "SNV")
-InputModel <- "Model.hdf5"
-Fctrzn <- load_model(file = InputModel)
+Fctrzn <- Lrn$Fctrzn
+Expectations <- Lrn$Expectations
 
-Tau_list <- Tau_init(viewsLrn = viewsLrn,
-                    Fctrzn = Fctrzn,
-                    InputModel = InputModel)
-}
+Tau_list <- MOTL:::Tau_init(viewsLrn = viewsLrn,
+                             Fctrzn = Fctrzn,
+                             Expectations = Expectations)
 
 }
 \keyword{internal}

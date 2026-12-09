@@ -45,10 +45,18 @@ data("Lrn", package = "MOTL")
 Fctrzn <- Lrn$Fctrzn
 likelihoodsLrn <- get_default_model_options(Fctrzn)$likelihoods
 
-WSq_mRNA = WSq_calculation(view = "mRNA",
+
+WSq_mRNA <- MOTL:::WSq_calculation(view = "mRNA",
                             Fctrzn = Fctrzn,
-                            LrnFctrnDir = LrnFctrnDir,
+                            Expectations = Expectations,
                             LrnSimple = TRUE)
+
+Expectations <- Lrn$Expectations
+
+WSq_mRNA <- MOTL:::WSq_calculation(view = "mRNA",
+                            Fctrzn = Fctrzn,
+                            Expectations = Expectations,
+                            LrnSimple = FALSE)
 
 
 }

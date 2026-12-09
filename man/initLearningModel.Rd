@@ -33,3 +33,14 @@ to TRUE.}
 \description{
 Initialization of the learning model
 }
+\examples{
+
+data("Lrn", package = "MOTL")
+
+Fctrzn <- Lrn$Fctrzn
+Expectations <- Lrn$Expectations
+
+
+learning_data <- initLearningModel(Fctrzn, Expectations = Expectations)
+
+}

@@ -550,10 +550,8 @@ E_ZWSq_update <- function(view, E_ZE_W, ZMuSq, E_Z_SqE_W_Sq, E_ZSqE_WSq) {
 #'
 #' @examples
 #'
-#' \dontrun{
 #' VarExpl <-
 #'     VarExplFun(views, YGauss, ZMu_0, Fctrzn_Lrn_W0, ZMu, Fctrzn_Lrn_W)
-#'}
 #'
 #' @keywords internal
 #' @noRd
@@ -678,25 +676,19 @@ VarExplFun <- function(views, YGauss, ZMu_0, Fctrzn_Lrn_W0, ZMu, Fctrzn_Lrn_W) {
 #'
 #' @examples
 #'
-#' \dontrun{
 #'
 #' data("TL_param", package = "MOTL")
 #'
-#' ss_start_time <- Sys.time()
-#' minFactors <- 13
+#' views <- c("mRNA", "miRNA")
+#' likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
+#'                  "DNAme" = "gaussian", "SNV" = "bernoulli")
 #' MaxIterations <- 10
 #'
-#' TL_data <- transferLearning_function(TL_param, MaxIterations,
-#'                                     MinIterations, minFactors,
-#'                                     views, likelihoods, Fctrzn,
-#'                                     StartDropFactor, FreqDropFactor,
-#'                                     StartELBO, FreqELBO,
-#'                                     DropFactorTH, ConvergenceIts,
-#'                                     ConvergenceTH,
-#'                                     CenterTrg, PoisRateCstnt = 0.0001,
-#'                                     ss_start_time = NULL,
-#'                                     outputDir = "./")
-#' }
+#' TL_data <- transferLearning_function(TL_param,
+#'                                      views,
+#'                                      likelihoods,
+#'                                      MaxIterations)
+#' names(TL_data)
 #'
 #'
 #' @export

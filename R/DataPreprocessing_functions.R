@@ -15,7 +15,7 @@
 #' data("Lrn", package = "MOTL")
 #' data("Trg", package = "MOTL")
 #'
-#' expdat_meta_Lrn <- Lrn$Fctrzn@data
+#' expdat_meta_Lrn <- Lrn$Lrn_meta
 #' YTrgFtrs <- Trg$Trg_meta$ftrs_mRNA
 #'
 #' GeoMeans_Lrn <-
@@ -181,7 +181,7 @@ countsTransformation <- function(expdat_count, TopD) {
 #' data("Lrn", package = "MOTL")
 #' data("Trg", package = "MOTL")
 #'
-#' expdat_meta_Lrn <- Lrn$Fctrzn@data
+#' expdat_meta_Lrn <- Lrn$Lrn_meta
 #' YTrg_list <- Trg$YTrg_list
 #'
 #' mRNA <- preprocessCountsData(view = "mRNA", YTrg_list = YTrg_list,
@@ -860,18 +860,16 @@ TargetDataPrefiltering <- function(view, YTrg_list, Fctrzn, smpls) {
 #' names.
 #'
 #' @examples
-#' \dontrun{
 #'
-#' library("MOFA2")
+#' data("Lrn", package = "MOTL")
 #'
 #' viewsLrn <- c("mRNA", "miRNA", "DNAme", "SNV")
-#' InputModel <- "Model.hdf5"
-#' Fctrzn <- load_model(file = InputModel)
+#' Fctrzn <- Lrn$Fctrzn
+#' Expectations <- Lrn$Expectations
 #'
-#' Tau_list <- Tau_init(viewsLrn = viewsLrn,
-#'                     Fctrzn = Fctrzn,
-#'                     InputModel = InputModel)
-#' }
+#' Tau_list <- MOTL:::Tau_init(viewsLrn = viewsLrn,
+#'                              Fctrzn = Fctrzn,
+#'                              Expectations = Expectations)
 #'
 #' @keywords internal
 Tau_init <- function(viewsLrn, Fctrzn, Expectations) {
@@ -921,14 +919,21 @@ Tau_init <- function(viewsLrn, Fctrzn, Expectations) {
 #'
 #' data("Lrn", package = "MOTL")
 #'
-#' Fctrzn <- Lrn$Fctrzn_init
+#' viewsLrn <- c("mRNA", "miRNA", "DNAme", "SNV")
 #' likelihoodsLrn <- get_default_model_options(Fctrzn)$likelihoods
+#' Fctrzn <- Lrn$Fctrzn
+#' Expectations <- Lrn$Expectations
 #'
-#' TauLn_mRNA = TauLn_calculation(view = "mRNA",
+#' Tau <- MOTL:::Tau_init(viewsLrn = viewsLrn,
+#'                     Fctrzn = Fctrzn,
+#'                     Expectations = Expectations)
+#'
+#' TauLn_mRNA <- MOTL:::TauLn_calculation(view = "mRNA",
 #'                                 likelihoodsLrn = likelihoodsLrn,
 #'                                 Fctrzn = Fctrzn,
-#'                                 LrnSimple = TRUE,
-#'                                 LrnFctrnDir = LrnFctrnDir)
+#'                                 Tau = Tau,
+#'                                 Expectations = Expectations,
+#'                                 LrnSimple = TRUE)
 #'
 #'
 #' @keywords internal
@@ -989,10 +994,18 @@ TauLn_calculation <- function(view,
 #' Fctrzn <- Lrn$Fctrzn
 #' likelihoodsLrn <- get_default_model_options(Fctrzn)$likelihoods
 #'
-#' WSq_mRNA = WSq_calculation(view = "mRNA",
+#'
+#' WSq_mRNA <- MOTL:::WSq_calculation(view = "mRNA",
 #'                             Fctrzn = Fctrzn,
-#'                             LrnFctrnDir = LrnFctrnDir,
+#'                             Expectations = Expectations,
 #'                             LrnSimple = TRUE)
+#'
+#' Expectations <- Lrn$Expectations
+#'
+#' WSq_mRNA <- MOTL:::WSq_calculation(view = "mRNA",
+#'                             Fctrzn = Fctrzn,
+#'                             Expectations = Expectations,
+#'                             LrnSimple = FALSE)
 #'
 #'
 #' @keywords internal
@@ -1041,9 +1054,9 @@ WSq_calculation <- function(view, Fctrzn, Expectations = NULL, LrnSimple = TRUE)
 #' data("Lrn", package = "MOTL")
 #'
 #' Fctrzn <- Lrn$Fctrzn
-#' EstInts <- readRDS(file.path(LrnFctrnDir, "EstimatedIntercepts.rds"))
+#' EstInts <- Lrn$EstInts
 #'
-#' W0_mRNA = W0_calculation(view = "mRNA",
+#' W0_mRNA <- MOTL:::W0_calculation(view = "mRNA",
 #'                             CenterTrg = TRUE,
 #'                             Fctrzn = Fctrzn,
 #'                             EstInts = NULL)
@@ -1081,6 +1094,15 @@ W0_calculation <- function(view, CenterTrg = TRUE, Fctrzn, EstInts = NULL) {
 #' If FALSE, load squared weight values from a file. By default, it's set
 #' to TRUE.
 #'
+#' @examples
+#'
+#' data("Lrn", package = "MOTL")
+#'
+#' Fctrzn <- Lrn$Fctrzn
+#' Expectations <- Lrn$Expectations
+#'
+#'
+#' learning_data <- initLearningModel(Fctrzn, Expectations = Expectations)
 #'
 #' @export
 initLearningModel <- function(Fctrzn, EstInts = NULL, Expectations, CenterTrg = TRUE, LrnSimple = TRUE){
