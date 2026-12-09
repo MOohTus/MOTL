@@ -54,16 +54,16 @@ Tau <- TL_param$Tau
 TauLn <- TL_param$TauLn
 
 ## EXPECTATION CALCULATION FOR EACH OMICS
-E_ZE_W <- sapply(views, E_ZE_W_update, ZMu_0, ZMu, Fctrzn_Lrn_W0, Fctrzn_Lrn_W)
-E_Z_SqE_W_Sq <- sapply(views, E_Z_SqE_W_Sq_update, ZMu_0, ZMu, Fctrzn_Lrn_W0, Fctrzn_Lrn_W)
-E_ZSqE_WSq <- sapply(views, E_ZSqE_WSq_update, ZMu_0, ZMuSq, Fctrzn_Lrn_W0, Fctrzn_Lrn_WSq)
-E_ZWSq <- sapply(views, E_ZWSq_update, E_ZE_W, ZMuSq, E_Z_SqE_W_Sq, E_ZSqE_WSq)
+E_ZE_W <- sapply(views, MOTL:::E_ZE_W_update, ZMu_0, ZMu, Fctrzn_Lrn_W0, Fctrzn_Lrn_W)
+E_Z_SqE_W_Sq <- sapply(views, MOTL:::E_Z_SqE_W_Sq_update, ZMu_0, ZMu, Fctrzn_Lrn_W0, Fctrzn_Lrn_W)
+E_ZSqE_WSq <- sapply(views, MOTL:::E_ZSqE_WSq_update, ZMu_0, ZMuSq, Fctrzn_Lrn_W0, Fctrzn_Lrn_WSq)
+E_ZWSq <- sapply(views, MOTL:::E_ZWSq_update, E_ZE_W, ZMuSq, E_Z_SqE_W_Sq, E_ZSqE_WSq)
 
 ## ZETA CALCULATION FOR EACH OMICS
-Zeta <- sapply(views, Zeta_calculation, likelihoods, E_ZWSq, E_ZE_W)
+Zeta <- sapply(views, MOTL:::Zeta_calculation, likelihoods, E_ZWSq, E_ZE_W)
 
 ## TAU CALCULATION FOR EACH OMICS
-Tau <- sapply(views, Tau_calculation, likelihoods, Zeta, Tau)
+Tau <- sapply(views, MOTL:::Tau_calculation, likelihoods, Zeta, Tau)
 
 ## SELECT RANDOM FEATURE NAMES
 ## REMOVE FEATURE NAMES VERSION

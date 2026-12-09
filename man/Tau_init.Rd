@@ -36,5 +36,6 @@ Tau_list <- Tau_init(viewsLrn = viewsLrn,
                     Fctrzn = Fctrzn,
                     InputModel = InputModel)
 }
+
 }
 \keyword{internal}
