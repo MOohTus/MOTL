@@ -39,4 +39,3 @@ E_Z_SqE_W_Sq <-
     E_Z_SqE_W_Sq_update(view, ZMu_0, ZMu, Fctrzn_Lrn_W0, Fctrzn_Lrn_W)
 
 }
-\keyword{internal}
