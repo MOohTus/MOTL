@@ -919,9 +919,9 @@ Tau_init <- function(viewsLrn, Fctrzn, Expectations) {
 #'
 #' data("Lrn", package = "MOTL")
 #'
+#' Fctrzn <- Lrn$Fctrzn
 #' viewsLrn <- c("mRNA", "miRNA", "DNAme", "SNV")
 #' likelihoodsLrn <- get_default_model_options(Fctrzn)$likelihoods
-#' Fctrzn <- Lrn$Fctrzn
 #' Expectations <- Lrn$Expectations
 #'
 #' Tau <- MOTL:::Tau_init(viewsLrn = viewsLrn,
