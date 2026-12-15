@@ -7,7 +7,11 @@
 #' \describe{
 #' \item{Fctrzn}{output of the factorization analysis of the learning
 #'  dataset}
-#' \item{Fctrzn_init}{output of the factorization analysis of the
+#' \item{Lrn_meta}{output of the factorization analysis of the
+#'  learning dataset and the initialized values for the transfer learning}
+#' \item{EstInts}{output of the factorization analysis of the
+#'  learning dataset and the initialized values for the transfer learning}
+#' \item{Expectations}{output of the factorization analysis of the
 #'  learning dataset and the initialized values for the transfer learning}}
 #'
 #' @format List of two \code{MOFA} objects: \code{Fctrzn} and
@@ -32,6 +36,33 @@
 #'
 #' @usage data("Lrn")
 "Lrn"
+
+
+#'
+#' Learning dataset init
+#'
+#' Expliquer ce que c'est
+#'
+#' \describe{
+#' \item{Fctrzn}{input data used for the factorization analysis (mRNA, miRNA, DNAme and SNV)}
+#' \item{Tau}{sample metadata (i.e. sample names and group)}
+#' \item{TauLn}{features metadata (feature identifiers and views)}
+#' \item{WSq}{expected values of the factors and the loadings}
+#' \item{W0}{model training statistics}
+#' \item{Z}{data processing options}
+#' \item{W}{model options}
+#' \item{CenterTrg}{model training options}
+#' \item{LrnSimple}{dimensions of the model (e.g. \code{M} number of views}
+#' \item{viewsLrn}{dimensions of the model (e.g. \code{M} number of views}
+#' \item{likelihoodsLrn}{dimensions of the model (e.g. \code{M} number of views}}
+#'
+#' @usage data("Lrn_init")
+"Lrn_init"
+
+
+
+
+
 
 #'
 #' Target datasets

@@ -36,7 +36,11 @@ initialized for transfer learning: \code{Fctrzn} and \code{Fctrzn_init}.
 \describe{
 \item{Fctrzn}{output of the factorization analysis of the learning
 dataset}
-\item{Fctrzn_init}{output of the factorization analysis of the
+\item{Lrn_meta}{output of the factorization analysis of the
+learning dataset and the initialized values for the transfer learning}
+\item{EstInts}{output of the factorization analysis of the
+learning dataset and the initialized values for the transfer learning}
+\item{Expectations}{output of the factorization analysis of the
 learning dataset and the initialized values for the transfer learning}}
 }
 \keyword{datasets}
