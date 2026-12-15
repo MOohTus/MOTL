@@ -1373,14 +1373,20 @@ intercepts_calculation <- function(expdat_meta,
     return(EstimatedIntercepts)
 }
 
-## --------------------------------------------------------------
 
-
-
-
-
-
-
+#' Read expectations files
+#'
+#' Read files to extract expectations from model
+#'
+#' @param views a named vector of the target dataset. It should contains
+#' the same names used for inside the learning dataset.
+#' @param Lrn_dir directory of the model
+#' @param InputModel name of the model
+#' @param Fctrzn the learning factorization model object (from \code{MOFA})
+#'
+#' @returns Fctrzn_expectations
+#'
+#' @export
 readExpectationFiles <- function(views, Lrn_dir, InputModel, Fctrzn){
     ## Init
     Fctrzn_expectations <- list()
@@ -1410,3 +1416,13 @@ readExpectationFiles <- function(views, Lrn_dir, InputModel, Fctrzn){
     ## Return
     return(Fctrzn_expectations)
 }
+
+## --------------------------------------------------------------
+
+
+
+
+
+
+
+
