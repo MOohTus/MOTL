@@ -254,44 +254,37 @@ test_that("TargetDataPreparation", {
 
 
 test_that("initTransferLearningParamaters", {
-  YTrgFtrs <- lapply(YTrg_prep, rownames)
-  TL_param <- initTransferLearningParamaters(YTrg_prep,
-                                             views,
-                                             Lrn_init,
-                                             likelihoods)
-  TL_param_names <- c("YTrg", "Fctrzn_Lrn_W0", "Fctrzn_Lrn_W","Fctrzn_Lrn_WSq", "Fctrzn_Lrn_Z", "Tau", "TauLn")
-  expect_equal(names(TL_param), TL_param_names)
-  expect_equal(names(TL_param$Fctrzn_Lrn_W0$mRNA), YTrgFtrs$mRNA)
-  expect_equal(names(TL_param$Fctrzn_Lrn_W0$miRNA), YTrgFtrs$miRNA)
-  expect_equal(names(TL_param$Fctrzn_Lrn_W0$DNAme), YTrgFtrs$DNAme)
-  expect_equal(names(TL_param$Fctrzn_Lrn_W0$SNV), YTrgFtrs$SNV)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_W$mRNA), YTrgFtrs$mRNA)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_W$miRNA), YTrgFtrs$miRNA)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_W$DNAme), YTrgFtrs$DNAme)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_W$SNV), YTrgFtrs$SNV)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_WSq$mRNA), YTrgFtrs$mRNA)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_WSq$miRNA), YTrgFtrs$miRNA)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_WSq$DNAme), YTrgFtrs$DNAme)
-  expect_equal(rownames(TL_param$Fctrzn_Lrn_WSq$SNV), YTrgFtrs$SNV)
-  expect_equal(nrow(TL_param$Tau$mRNA), ncol(YTrg_prep$mRNA))
-  expect_equal(ncol(TL_param$Tau$mRNA), nrow(YTrg_prep$mRNA))
-  expect_equal(nrow(TL_param$Tau$miRNA), ncol(YTrg_prep$miRNA))
-  expect_equal(ncol(TL_param$Tau$miRNA), nrow(YTrg_prep$miRNA))
-  expect_equal(nrow(TL_param$Tau$DNAme), ncol(YTrg_prep$DNAme))
-  expect_equal(ncol(TL_param$Tau$DNAme), nrow(YTrg_prep$DNAme))
-  expect_equal(nrow(TL_param$Tau$SNV), ncol(YTrg_prep$SNV))
-  expect_equal(ncol(TL_param$Tau$SNV), nrow(YTrg_prep$SNV))
-  expect_equal(nrow(TL_param$TauLn$mRNA), ncol(YTrg_prep$mRNA))
-  expect_equal(ncol(TL_param$TauLn$mRNA), nrow(YTrg_prep$mRNA))
-  expect_equal(nrow(TL_param$TauLn$miRNA), ncol(YTrg_prep$miRNA))
-  expect_equal(ncol(TL_param$TauLn$miRNA), nrow(YTrg_prep$miRNA))
-  expect_equal(nrow(TL_param$TauLn$DNAme), ncol(YTrg_prep$DNAme))
-  expect_equal(ncol(TL_param$TauLn$DNAme), nrow(YTrg_prep$DNAme))
-  expect_equal(TL_param$TauLn$SNV, t(numeric()))
-  expect_equal(TL_param$YTrg$mRNA, t(YTrg_prep$mRNA))
-  expect_equal(TL_param$YTrg$miRNA, t(YTrg_prep$miRNA))
-  expect_equal(TL_param$YTrg$DNAme, t(YTrg_prep$DNAme))
-  expect_equal(TL_param$YTrg$SNV, t(YTrg_prep$SNV))
+  ## Inputs
+  likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
+                   "DNAme" = "poisson", "SNV" = "bernoulli")
+
+  ## Run function
+  TL_param_actual <- initTransferLearningParamaters(YTrg = YTrg_prep,
+                                                    views = views,
+                                                    Lrn_init = Lrn_init,
+                                                    likelihoods = likelihoods)
+
+  ## Check names of the list
+  expected_names <- c("YTrg",
+                      "Fctrzn_Lrn_W0",
+                      "Fctrzn_Lrn_W",
+                      "Fctrzn_Lrn_WSq",
+                      "Fctrzn_Lrn_Z",
+                      "Tau",
+                      "TauLn" )
+  expect_equal(names(TL_param_actual), expected_names)
+
+  ## Check each object of the list
+  expect_equal(TL_param_actual$YTrg, YTrg)
+  expect_equal(TL_param_actual$Fctrzn_Lrn_W0, Fctrzn_Lrn_W0)
+  expect_equal(TL_param_actual$Fctrzn_Lrn_W, Fctrzn_Lrn_W)
+  expect_equal(TL_param_actual$Fctrzn_Lrn_WSq, Fctrzn_Lrn_WSq)
+  expect_equal(TL_param_actual$Tau, TL_param$Tau)
+  expect_equal(TL_param_actual$TauLn$mRNA, TL_param$TauLn$mRNA)
+  expect_equal(TL_param_actual$TauLn$miRNA, TL_param$TauLn$miRNA)
+  expect_equal(TL_param_actual$TauLn$DNAme, t(numeric()))
+  expect_equal(TL_param_actual$TauLn$SNV, t(numeric()))
+
 })
 
 test_that("Tau_init", {

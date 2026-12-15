@@ -786,7 +786,7 @@ transferLearning_function <- function(TL_param,
             Tau <- lapply(views, Tau_calculation, likelihoods, Zeta, Tau)
 
             ## Initialise / update Pseudo Y values - called YGauss here
-            YGauss <- lapply(views, YGauss_calculation, likelihoods, YTrgSS, Zeta, Tau, CenterTrg)
+            YGauss <- lapply(views, YGauss_calculation, likelihoods, YTrgSS, Zeta, Tau, CenterTrg, PoisRateCstnt)
         }
 
         ## Z variances using initialised / updated tau values and W^2 values
@@ -843,7 +843,7 @@ transferLearning_function <- function(TL_param,
         if ((It > 0) & (It >= StartELBO) & (((It - StartELBO) %% FreqELBO) == 0)) {
             if(verbose){message("ELBO")}
 
-            ELBO_L <- do.call(sum, lapply(X = views, FUN = ELBO_calculation, likelihoods, Tau, TauLn, E_ZWSq, E_ZE_W, Zeta, YTrgSS, YGauss))
+            ELBO_L <- do.call(sum, lapply(X = views, FUN = ELBO_calculation, likelihoods, Tau, TauLn, E_ZWSq, E_ZE_W, Zeta, YTrgSS, YGauss, PoisRateCstnt))
 
             ## The ELBO components for the variational and prior distributions for Z
             ELBO_P <- sum(0.5 * (-log(2 * pi) - ZMuSq))

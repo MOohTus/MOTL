@@ -328,31 +328,38 @@ test_that("VarExplFun", {
 
 test_that("transferLearning_function", {
   ## Inputs
-  likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian", "DNAme" = "poisson", "SNV" = "bernoulli")
+  YTrg <- Trg$YTrg_prep
+  views <- c("mRNA" = "mRNA", "miRNA" = "miRNA", "DNAme" = "DNAme", "SNV" = "SNV")
+  likelihoods <- list("mRNA" = "gaussian", "miRNA" = "gaussian", "DNAme" = "poisson", "SNV" = "bernoulli")
+  CenterTrg <- Lrn_init$CenterTrg
+  MaxIterations <- 10
+
+  ## TL param
+  TL_param <- initTransferLearningParamaters(YTrg = YTrg, views = views,
+                                             likelihoods = likelihoods,
+                                             Lrn_init = Lrn_init)
 
   ## Run function
-  TL_param_actual <- initTransferLearningParamaters(
-    YTrg = YTrg_prep,
-    views = views,
-    Lrn_init = Lrn_init,
-    likelihoods = likelihoods)
+  TL_data <- transferLearning_function(TL_param = TL_param,
+                                       views = views,
+                                       likelihoods = likelihoods,
+                                       CenterTrg = CenterTrg,
+                                       MaxIterations = MaxIterations,
+                                       verbose = FALSE)
 
-  ## Check names of the list
-  expected_names <- c("YTrg",
-                      "Fctrzn_Lrn_W0",
-                      "Fctrzn_Lrn_W",
-                      "Fctrzn_Lrn_WSq",
-                      "Fctrzn_Lrn_Z",
-                      "Tau",
-                      "TauLn" )
-  expect_equal(names(TL_param_actual), expected_names)
+  ## Check names
+  names_exp <- c("YTrgSS", "YGauss", "ZMu_0", "ZMu", "Fctrzn_Lrn_W0",
+                 "Fctrzn_Lrn_W", "ELBO", "VarExpl", "ss_start_time",
+                 "ss_fit_start_time", "ss_end_time")
+  expect_equal(names(TL_data), names_exp)
 
-  ## Check each object of the list
-  expect_equal(TL_param_actual$YTrg, YTrg)
-  expect_equal(TL_param_actual$Fctrzn_Lrn_W0, Fctrzn_Lrn_W0)
-  expect_equal(TL_param_actual$Fctrzn_Lrn_W, Fctrzn_Lrn_W)
-  expect_equal(TL_param_actual$Fctrzn_Lrn_WSq, Fctrzn_Lrn_WSq)
-  expect_equal(TL_param_actual$Tau, TL_param$Tau)
-  expect_equal(TL_param_actual$TauLn, TL_param$TauLn)
+  ## Check sample names
+  smpls_exp <- rownames(TL_param$YTrg$mRNA)
+  expect_equal(rownames(TL_data$ZMu), smpls_exp)
+
+  ## Check feature names
+  ftrs_exp <- lapply(TL_param$YTrg, colnames)
+  ftrs_actual <- lapply(TL_param$Fctrzn_Lrn_W, rownames)
+  expect_equal(ftrs_actual, ftrs_exp)
 })
 
