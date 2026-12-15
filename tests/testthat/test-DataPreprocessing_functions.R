@@ -257,7 +257,7 @@ test_that("initTransferLearningParamaters", {
   YTrgFtrs <- lapply(YTrg_prep, rownames)
   TL_param <- initTransferLearningParamaters(YTrg_prep,
                                              views,
-                                             learning_data,
+                                             Lrn_init,
                                              likelihoods)
   TL_param_names <- c("YTrg", "Fctrzn_Lrn_W0", "Fctrzn_Lrn_W","Fctrzn_Lrn_WSq", "Fctrzn_Lrn_Z", "Tau", "TauLn")
   expect_equal(names(TL_param), TL_param_names)
@@ -336,7 +336,7 @@ test_that("TauLn_calculation_TRUE", {
   expect_equal(length(TauLn$DNAme), dim_exp["DNAme"][[1]])
 
   ## Check values
-  TauLn_exp <- learning_data$TauLn
+  TauLn_exp <- Lrn_init$TauLn
   expect_equal(TauLn$mRNA, TauLn_exp$mRNA)
   expect_equal(TauLn$miRNA, TauLn_exp$miRNA)
   expect_equal(TauLn$DNAme, TauLn_exp$DNAme)

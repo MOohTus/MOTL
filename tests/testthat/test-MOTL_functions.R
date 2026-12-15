@@ -334,7 +334,7 @@ test_that("transferLearning_function", {
   TL_param_actual <- initTransferLearningParamaters(
     YTrg = YTrg_prep,
     views = views,
-    learning_data = learning_data,
+    Lrn_init = Lrn_init,
     likelihoods = likelihoods)
 
   ## Check names of the list

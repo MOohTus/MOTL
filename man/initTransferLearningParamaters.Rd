@@ -7,7 +7,7 @@
 initTransferLearningParamaters(
   YTrg,
   views,
-  learning_data,
+  Lrn_init,
   likelihoods,
   verbose = FALSE
 )
@@ -19,7 +19,7 @@ the defined views.}
 \item{views}{a vector of target dataset view names (e.g.
 \code{c("mRNA", "miRNA")})}
 
-\item{learning_data}{named list that contains ...}
+\item{Lrn_init}{named list that contains ...}
 
 \item{likelihoods}{a named list of data types. The list can contain
 \code{gaussian}, \code{poisson} or \code{bernoulli} depending of the data
@@ -62,19 +62,18 @@ Each parameter are extracted from the \code{Fctrzn} model created using
 }
 \examples{
 
-data("Lrn", package = "MOTL")
+data("Lrn_init", package = "MOTL")
 data("Trg", package = "MOTL")
 
 views <- c("mRNA", "miRNA", "DNAme", "SNV")
 likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
                 "DNAme" = "gaussian", "SNV" = "bernoulli")
-learning_data <- Lrn$learning_data
 YTrg <- Trg$YTrg_prep
 
 TLparameter <-
     initTransferLearningParamaters(YTrg = YTrg,
                                     views = views,
-                                    learning_data = learning_data,
+                                    Lrn_init = Lrn_init,
                                     likelihoods = likelihoods)
 
 }

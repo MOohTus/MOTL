@@ -11,7 +11,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
@@ -63,7 +63,7 @@ library("MOFA2")
 # Learning dataset ``Lrn``
 
 Load the learning dataset and the corresponding factorization model from the `MOTL` package.
-```{r}
+```{r lrn}
 data("Lrn", package = "MOTL")
 ```
 
@@ -153,7 +153,7 @@ MLrn
 Then, you need to specify the `CenterTrg` parameter. If it set to `TRUE`, it allows the user to center the target dataset during processing. If it set to `FALSE`, it leaves it uncentered and use the estimated learning dataset intercepts (for normalization). 
 
 Here, we will use the estimated learning dataset intercepts. 
-```{r}
+```{r init-3}
 CenterTrg <- FALSE
 ```
 
@@ -201,7 +201,7 @@ For instance, in this analysis the learning dataset was creating using the [TCGA
 - **SNV** matrix view will contain SNV mutation absence or presence (binary matrix) with genes in rows and samples in columns. Genes IDs are **HGCN symbols** (e.g. `AKAP13`).
 
 In this example, you have just to load the target dataset and the corresponding metadata from the `MOTL` package.
-```{r}
+```{r trg}
 data("Trg", package = "MOTL")
 ```
 
@@ -304,10 +304,6 @@ TL_data <- transferLearning_function(TL_param = TL_param,
                                      ss_start_time = ss_start_time)
 ```
 
-```{r, echo = FALSE, message = FALSE, warning = FALSE, eval = FALSE}
-file.remove("TL_data.rds")
-```
-
 Results are saved into .rds in the `outputDir`. 
 
 Then have access to the results:
@@ -315,12 +311,12 @@ Then have access to the results:
 - `ZMu` corresponds to the inferred Z matrix that contains samples in rows and factors in columns
 - `Fctrzn_Lrn_W$mRNA` corresponds to the weight matrix of mRNA, features are in rows and factors in columns.
 
-```{r, eval = FALSE}
+```{r results-1, eval = FALSE}
 ZMu <- TL_data$ZMu
 W_mRNA <- TL_data$Fctrzn_Lrn_W$mRNA
 ```
 
-```{r, eval = FALSE}
+```{r results-2, eval = FALSE}
 dim(W_mRNA)
 W_mRNA[c(1:5), c(1:3)]
 ```

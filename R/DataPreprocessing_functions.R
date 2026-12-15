@@ -346,7 +346,7 @@ TargetDataPreparation <- function(views,
 #' the defined views.
 #' @param views a vector of target dataset view names (e.g.
 #' \code{c("mRNA", "miRNA")})
-#' @param learning_data named list that contains ...
+#' @param Lrn_init named list that contains ...
 #' @param likelihoods a named list of data types. The list can contain
 #' \code{gaussian}, \code{poisson} or \code{bernoulli} depending of the data
 #' type. Names are the view names.
@@ -366,25 +366,24 @@ TargetDataPreparation <- function(views,
 #'
 #' @examples
 #'
-#' data("Lrn", package = "MOTL")
+#' data("Lrn_init", package = "MOTL")
 #' data("Trg", package = "MOTL")
 #'
 #' views <- c("mRNA", "miRNA", "DNAme", "SNV")
 #' likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
 #'                 "DNAme" = "gaussian", "SNV" = "bernoulli")
-#' learning_data <- Lrn$learning_data
 #' YTrg <- Trg$YTrg_prep
 #'
 #' TLparameter <-
 #'     initTransferLearningParamaters(YTrg = YTrg,
 #'                                     views = views,
-#'                                     learning_data = learning_data,
+#'                                     Lrn_init = Lrn_init,
 #'                                     likelihoods = likelihoods)
 #'
 #' @export
 initTransferLearningParamaters <- function(YTrg,
                                            views,
-                                           learning_data,
+                                           Lrn_init,
                                            likelihoods,
                                            verbose = FALSE) {
     names(views) <- views
@@ -394,41 +393,41 @@ initTransferLearningParamaters <- function(YTrg,
 
     ## FACTORIZED LEARNING WEIGHTS MATRIX ZERO
     if(verbose){message("Factorized learning set weight intercepts")}
-    Fctrzn_Lrn_W0 <- lapply(views, function(view, learning_data, YTrgFtrs) {
-        Fctrzn_Lrn_W0 <- learning_data$W0[[view]]
+    Fctrzn_Lrn_W0 <- lapply(views, function(view, Lrn_init, YTrgFtrs) {
+        Fctrzn_Lrn_W0 <- Lrn_init$W0[[view]]
         FtrsKeep <- is.element(names(Fctrzn_Lrn_W0), YTrgFtrs[[view]])
         Fctrzn_Lrn_W0 <- Fctrzn_Lrn_W0[FtrsKeep]
         Fctrzn_Lrn_W0 <-
             Fctrzn_Lrn_W0[match(YTrgFtrs[[view]], names(Fctrzn_Lrn_W0))]
         return(Fctrzn_Lrn_W0)
-    }, learning_data, YTrgFtrs)
+    }, Lrn_init, YTrgFtrs)
 
     ## FACTORIZED LEARNING WEIGHTS MATRIX
     if(verbose){message("Factorized learning set weights")}
-    Fctrzn_Lrn_W <- lapply(views, function(view, learning_data, YTrgFtrs) {
-        Fctrzn_Lrn_W <- learning_data$W[[view]]
+    Fctrzn_Lrn_W <- lapply(views, function(view, Lrn_init, YTrgFtrs) {
+        Fctrzn_Lrn_W <- Lrn_init$W[[view]]
         FtrsKeep <- is.element(rownames(Fctrzn_Lrn_W), YTrgFtrs[[view]])
         Fctrzn_Lrn_W <- Fctrzn_Lrn_W[FtrsKeep, ]
         Fctrzn_Lrn_W <-
             Fctrzn_Lrn_W[match(YTrgFtrs[[view]], rownames(Fctrzn_Lrn_W)), ]
         return(Fctrzn_Lrn_W)
-    }, learning_data, YTrgFtrs)
+    }, Lrn_init, YTrgFtrs)
 
     ## FACTORIZED LEARNING WEIGHTS MATRIX SQUARED
     if(verbose){message("Factorized learning set squared weights")}
-    Fctrzn_Lrn_WSq <- lapply(views, function(view, learning_data, YTrgFtrs) {
-        Fctrzn_Lrn_WSq <- learning_data$WSq[[view]]
+    Fctrzn_Lrn_WSq <- lapply(views, function(view, Lrn_init, YTrgFtrs) {
+        Fctrzn_Lrn_WSq <- Lrn_init$WSq[[view]]
         FtrsKeep <- is.element(rownames(Fctrzn_Lrn_WSq), YTrgFtrs[[view]])
         Fctrzn_Lrn_WSq <- Fctrzn_Lrn_WSq[FtrsKeep, ]
         Fctrzn_Lrn_WSq <-
             Fctrzn_Lrn_WSq[match(YTrgFtrs[[view]], rownames(Fctrzn_Lrn_WSq)), ]
         return(Fctrzn_Lrn_WSq)
-    }, learning_data, YTrgFtrs)
+    }, Lrn_init, YTrgFtrs)
 
     ## TAU PARAMETER
     if(verbose){message("Tau")}
-    Tau <- lapply(views, function(view, learning_data, YTrg, YTrgFtrs) {
-        Tau <- learning_data$Tau[[view]]$group0
+    Tau <- lapply(views, function(view, Lrn_init, YTrg, YTrgFtrs) {
+        Tau <- Lrn_init$Tau[[view]]$group0
         FtrsKeep <- is.element(rownames(Tau), YTrgFtrs[[view]])
         Tau <- Tau[FtrsKeep, ]
         Tau <- Tau[match(YTrgFtrs[[view]], rownames(Tau)), ]
@@ -440,17 +439,17 @@ initTransferLearningParamaters <- function(YTrg,
         )
         rownames(Tau) <- rownames(YTrg[[view]])
         return(Tau)
-    }, learning_data, YTrg, YTrgFtrs)
+    }, Lrn_init, YTrg, YTrgFtrs)
 
     ## LOG TAU PARAMETER
     if(verbose){message("LOG Tau")}
     TauLn <- lapply(views, function(view,
                                     likelihoods,
-                                    learning_data,
+                                    Lrn_init,
                                     YTrg,
                                     YTrgFtrs) {
         if (likelihoods[view] == "gaussian") {
-            TauLn <- learning_data$TauLn[[view]]
+            TauLn <- Lrn_init$TauLn[[view]]
             FtrsKeep <- is.element(names(TauLn), YTrgFtrs[[view]])
             TauLn <- TauLn[FtrsKeep]
             TauLn <- TauLn[match(YTrgFtrs[[view]], names(TauLn))]
@@ -465,7 +464,7 @@ initTransferLearningParamaters <- function(YTrg,
             TauLn <- numeric()
         }
         return(TauLn)
-    }, likelihoods, learning_data, YTrg, YTrgFtrs)
+    }, likelihoods, Lrn_init, YTrg, YTrgFtrs)
 
     ## Transpose matrices where necessary - to make them samples x features
     YTrg <- lapply(YTrg, t)
@@ -478,7 +477,7 @@ initTransferLearningParamaters <- function(YTrg,
         "Fctrzn_Lrn_W0" = Fctrzn_Lrn_W0,
         "Fctrzn_Lrn_W" = Fctrzn_Lrn_W,
         "Fctrzn_Lrn_WSq" = Fctrzn_Lrn_WSq,
-        "Fctrzn_Lrn_Z" = learning_data$Z,
+        "Fctrzn_Lrn_Z" = Lrn_init$Z,
         "Tau" = Tau,
         "TauLn" = TauLn
     )
@@ -1102,7 +1101,7 @@ W0_calculation <- function(view, CenterTrg = TRUE, Fctrzn, EstInts = NULL) {
 #' Expectations <- Lrn$Expectations
 #'
 #'
-#' learning_data <- initLearningModel(Fctrzn, Expectations = Expectations)
+#' Lrn_init <- initLearningModel(Fctrzn, Expectations = Expectations)
 #'
 #' @export
 initLearningModel <- function(Fctrzn, EstInts = NULL, Expectations, CenterTrg = TRUE, LrnSimple = TRUE){
@@ -1117,8 +1116,8 @@ initLearningModel <- function(Fctrzn, EstInts = NULL, Expectations, CenterTrg = 
     WSq <- sapply(viewsLrn, WSq_calculation, Fctrzn, Expectations, LrnSimple)
     W0 <- sapply(viewsLrn, W0_calculation, CenterTrg, Fctrzn, EstInts)
 
-    ## Init learning_data list
-    learning_data <- list(
+    ## Init Lrn_init list
+    Lrn_init <- list(
         "Fctrzn" = Fctrzn,
         "Tau" = Tau,
         "TauLn" = TauLn,
@@ -1132,7 +1131,7 @@ initLearningModel <- function(Fctrzn, EstInts = NULL, Expectations, CenterTrg = 
         "likelihoodsLrn" = likelihoodsLrn)
 
     ## Return
-    return(learning_data)
+    return(Lrn_init)
 }
 
 

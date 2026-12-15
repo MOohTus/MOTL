@@ -41,6 +41,6 @@ Fctrzn <- Lrn$Fctrzn
 Expectations <- Lrn$Expectations
 
 
-learning_data <- initLearningModel(Fctrzn, Expectations = Expectations)
+Lrn_init <- initLearningModel(Fctrzn, Expectations = Expectations)
 
 }

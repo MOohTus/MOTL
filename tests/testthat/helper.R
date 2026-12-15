@@ -14,7 +14,8 @@ load(system.file("data/Lrn.rda", package = "MOTL"))
 Lrn_meta <- Lrn$Lrn_meta
 Lrn_Fctrzn <- Lrn$Fctrzn
 ##Lrn_Fctrzn_init <- Lrn$Fctrzn_init
-learning_data <- Lrn$learning_data
+
+load(system.file("data/Lrn_init.rda", package = "MOTL"))
 EstInts <- Lrn$EstInts
 Expectations <- Lrn$Expectations
 ##-----------------------------------------------------------------------------
@@ -36,10 +37,10 @@ YTrg_prep <- Trg$YTrg_prep
 ##------------------------------------------------------- INPUT PARAMETERS ----
 ## PARAMETERS FOR TRANSFER LEARNING
 CenterTrg <- TRUE
-views <- learning_data$viewsLrn
+views <- Lrn_init$viewsLrn
 names(views) <- views
 smpls <- colnames(YTrg_list$mRNA)
-likelihoods <- learning_data$likelihoodsLrn
+likelihoods <- Lrn_init$likelihoodsLrn
 
 ## TRANSFER LEARNING
 load(system.file("data/TL_param.rda", package = "MOTL"))
