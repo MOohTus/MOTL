@@ -31,7 +31,12 @@ If FALSE, load squared weight values from a file. By default, it's set
 to TRUE.}
 }
 \description{
-Initialization of the learning model
+\enumerate{
+\item Initialization of the Tau values for each view
+\item Initialization of the log(Tau) values
+\item Initialization of the squared weight values
+\item Initialization of feature weight intercept values
+}
 }
 \examples{
 

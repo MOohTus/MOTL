@@ -1080,6 +1080,11 @@ W0_calculation <- function(view, CenterTrg = TRUE, Fctrzn, EstInts = NULL) {
 
 #' Initialization of the learning model
 #'
+#' 1. Initialization of the Tau values for each view
+#' 2. Initialization of the log(Tau) values
+#' 3. Initialization of the squared weight values
+#' 4. Initialization of feature weight intercept values
+#'
 #' @param Fctrzn the learning dataset factorization from \code{MOFA2}.
 #' @param EstInts estimated intercept matrix
 #' @param Expectations the factorization model object of learning set
