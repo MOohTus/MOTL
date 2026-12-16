@@ -31,6 +31,9 @@ If FALSE, load squared weight values from a file. By default, it's set
 to TRUE.}
 }
 \description{
+Wraper of 4 functions:
+}
+\details{
 \enumerate{
 \item Initialization of the Tau values for each view
 \item Initialization of the log(Tau) values

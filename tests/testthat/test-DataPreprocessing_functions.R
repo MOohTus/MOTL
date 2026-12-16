@@ -438,18 +438,178 @@ test_that("W0_calculation_FALSE", {
 })
 
 
-
 test_that("intercepts_calculation", {
-  skip("SKIP BECAUSE DATA FILE ARE NOT STORED IN THE PACKAGE")
-  FctrznDir = test_path("fixtures/Lrn_4test_5000D/")
-  ExpDataDir = test_path("fixtures/")
-  path <- withr::local_tempfile(intercepts_calculation(expdat_meta = Lrn_meta,
-                                                       Fctrzn = Fctrzn,
-                                                       FctrznDir = FctrznDir,
-                                                       ExpDataDir = ExpDataDir,
-                                                       Seed = 1234567))
-  expect_equal(find_includes(path),
-               test_path("fixtures/Lrn_4test_5000D/Fctrzn_50K_01TH/",
-                         "EstimatedIntercepts.rds"))
+  ## Inputs
+  tmp <- withr::local_tempdir()
+  expdat_meta <- Lrn$Lrn_meta
+  seed <- expdat_meta$Seed
+
+  ## Create input files in tempdir()
+  n_smpls <- MOFA2::get_dimensions(Lrn$Fctrzn)$N[[1]]
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["mRNA"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "mRNA.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["miRNA"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "miRNA.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["DNAme"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "DNAme.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["SNV"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "SNV.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  ## Run function
+  EstInts <- intercepts_calculation(expdat_meta = expdat_meta,
+                                    Fctrzn = Lrn$Fctrzn,
+                                    ExpDataDir = tmp,
+                                    Seed = seed)
+
+  ## Check if it's a list
+  expect_type(EstInts, "list")
+
+  ## Expected slots
+  names_exp <- c("Seed", "InterceptsNaive", "Intercepts",
+                 "InterceptsMethod", "fit_start_time", "fit_end_time")
+  expect_named(EstInts, names_exp, ignore.order = TRUE)
+
+  ## Seed is stored correctly
+  expect_equal(EstInts$Seed, seed)
+
+  ## Intercepts for mRNA: one value per feature
+  expect_length(EstInts$Intercepts$mRNA, n_ftrs)
+  expect_length(EstInts$InterceptsNaive$mRNA, n_ftrs)
+
+  ## All methods are "Naive" for gaussian
+  expect_true(all(EstInts$InterceptsMethod$mRNA == "Naive"))
+  expect_true(all(EstInts$InterceptsMethod$miRNA == "Naive"))
+  expect_true(all(EstInts$InterceptsMethod$DNAme == "Naive"))
+
+  ## Numeric values
+  expect_true(is.numeric(EstInts$Intercepts$mRNA))
+
+  ## No file written when FctrznDir = NULL
+  expect_false(file.exists(file.path(tmp, "EstimatedIntercepts.rds")))
+})
+
+
+test_that("intercepts_calculation_output", {
+  ## Inputs
+  tmp <- withr::local_tempdir()
+  expdat_meta <- Lrn$Lrn_meta
+  seed <- expdat_meta$Seed
+
+  ## Create input files in tempdir()
+  n_smpls <- MOFA2::get_dimensions(Lrn$Fctrzn)$N[[1]]
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["mRNA"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "mRNA.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["miRNA"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "miRNA.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["DNAme"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "DNAme.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["SNV"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  write.table(data, file = file.path(tmp, "SNV.csv"),
+              sep = ",", row.names = FALSE, col.names = FALSE)
+
+  ## Run function
+  EstInts_exp <- intercepts_calculation(expdat_meta = expdat_meta,
+                                    Fctrzn = Lrn$Fctrzn,
+                                    FctrznDir = tmp,
+                                    ExpDataDir = tmp,
+                                    Seed = seed)
+
+  ## File must exist
+  EstInts_path <- file.path(tmp, "EstimatedIntercepts.rds")
+  expect_true(file.exists(EstInts_path))
+
+  ## File content must match the returned object
+  EstInts_actual <- readRDS(EstInts_path)
+  expect_equal(EstInts_actual$Intercepts, EstInts_exp$Intercepts)
+
+})
+
+
+test_that("readExpectationFiles", {
+  ## Inputs
+  tmp <- withr::local_tempdir()
+  n_smpls <- MOFA2::get_dimensions(Lrn$Fctrzn)$N[[1]]
+  n_ftrs <- lapply(views, function(view){MOFA2::get_dimensions(Lrn$Fctrzn)$D[view][[1]]})
+  n_factors <- MOFA2::get_dimensions(Lrn$Fctrzn)$K[[1]]
+
+  ## Create Model.hdf5 temporary file
+  hdf5_path <- file.path(tmp, "Model.hdf5")
+  rhdf5::h5createFile(hdf5_path)
+  rhdf5::h5createGroup(hdf5_path, "expectations")
+  Tau_mat <- lapply(views, function(view){
+    tau_mat <- list()
+    tau_mat$group0 <- matrix(abs(rnorm(n_ftrs[[view]] * n_smpls, mean = 1)), nrow = n_ftrs[[view]], ncol = n_smpls)
+    return(tau_mat)
+  })
+  rhdf5::h5write(obj  = Tau_mat, file = hdf5_path, name = "expectations/Tau/")
+
+  ## Create CSV file for TauLn and WSq for each view
+  invisible(lapply(views, function(view){
+    ## TauLn - vector with only one value per features
+    tauln_vec <- rnorm(n_ftrs[[view]])
+    write.table(data.frame(tauln_vec), file = file.path(tmp, paste0("TauLn_", view, ".csv")), row.names = FALSE, quote = FALSE, sep = ",", col.names = FALSE)
+    ## WSq - matrix features x factors
+    wsq_mat <- matrix(abs(rnorm(n_ftrs[[view]] * n_factors)), nrow = n_ftrs[[view]], ncol = n_factors)
+    write.table(as.data.frame(wsq_mat), file = file.path(tmp, paste0("WSq_", view, ".csv")), row.names = FALSE, quote = FALSE, sep = ",", col.names = FALSE)
+  }))
+
+  ## Run function
+  Fctrzn_expectations <- readExpectationFiles(Fctrzn = Lrn$Fctrzn,
+                                              views = views,
+                                              Lrn_dir = tmp,
+                                              InputModel = hdf5_path)
+
+  ## Check structure of the list
+  expect_type(Fctrzn_expectations, "list")
+  expect_named(Fctrzn_expectations, c("Tau", "TauLn", "WSq"), ignore.order = FALSE)
+
+  ## Check Tau list + dimensions
+  expect_type(Fctrzn_expectations$Tau, "list")
+  expect_setequal(names(Fctrzn_expectations$Tau), views)
+  invisible(lapply(views, function(view){
+    expect_equal(nrow(Fctrzn_expectations$Tau[[view]]$group0), n_ftrs[[view]])
+    expect_equal(ncol(Fctrzn_expectations$Tau[[view]]$group0), n_smpls)
+  }))
+
+  ## Check TauLn list + dimensions
+  expect_type(Fctrzn_expectations$TauLn, "list")
+  expect_setequal(names(Fctrzn_expectations$TauLn), views)
+  invisible(lapply(views, function(view){
+    expect_equal(length(Fctrzn_expectations$TauLn[[view]]), n_ftrs[[view]])
+  }))
+
+  ## Check WSq list + dimensions
+  expect_type(Fctrzn_expectations$WSq, "list")
+  expect_setequal(names(Fctrzn_expectations$WSq), views)
+  invisible(lapply(views, function(view){
+    expect_equal(nrow(Fctrzn_expectations$WSq[[view]]), n_ftrs[[view]])
+    expect_equal(ncol(Fctrzn_expectations$WSq[[view]]), n_factors)
+  }))
+
+  ##
+  rhdf5::h5closeAll()
 })
 

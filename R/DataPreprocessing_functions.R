@@ -1080,6 +1080,8 @@ W0_calculation <- function(view, CenterTrg = TRUE, Fctrzn, EstInts = NULL) {
 
 #' Initialization of the learning model
 #'
+#' Wraper of 4 functions:
+#'
 #' 1. Initialization of the Tau values for each view
 #' 2. Initialization of the log(Tau) values
 #' 3. Initialization of the squared weight values
