@@ -4,26 +4,7 @@
 \alias{transferLearning_function}
 \title{Transfer Learning with Variational Inference}
 \usage{
-transferLearning_function(
-  TL_param,
-  views,
-  likelihoods,
-  minFactors = 6,
-  CenterTrg = FALSE,
-  MinIterations = 2,
-  MaxIterations = 10000,
-  ConvergenceIts = 2,
-  ConvergenceTH = 5e-04,
-  StartDropFactor = 1,
-  FreqDropFactor = 1,
-  StartELBO = 1,
-  FreqELBO = 5,
-  DropFactorTH = 0.01,
-  PoisRateCstnt = 1e-04,
-  ss_start_time = NULL,
-  verbose = TRUE,
-  outputDir = NULL
-)
+transferLearning_function(TL_param, TL_opts, views, likelihoods)
 }
 \arguments{
 \item{TL_param}{a named list of initialized parameters and data objects
@@ -38,12 +19,6 @@ the same names used for inside the learning dataset.}
 contain \code{gaussian}, \code{poisson} or \code{bernoulli} depending of
 the data type. Names are the view names.}
 
-\item{minFactors}{the minimum number of factors to retain. Default 6.}
-
-\item{CenterTrg}{if TRUE, center the target dataset during processing, if
-FALSE, leave target dataset uncentered and use estimated learning dataset
-intercepts. Default FALSE.}
-
 \item{MinIterations}{the minimum number of iterations for the matrix
 factorization convergence. Before this number, even if the function
 converges, the factorization is not stopped. Default 2.}
@@ -51,6 +26,12 @@ converges, the factorization is not stopped. Default 2.}
 \item{MaxIterations}{the maximum number of iterations for the matrix
 factorization convergence. After this number, the factorization is
 stopped. Default 10000.}
+
+\item{minFactors}{the minimum number of factors to retain. Default 6.}
+
+\item{CenterTrg}{if TRUE, center the target dataset during processing, if
+FALSE, leave target dataset uncentered and use estimated learning dataset
+intercepts. Default FALSE.}
 
 \item{ConvergenceIts}{number of consecutive iterations that change in
 ELBO is below threshold before convergence. Default 2.}
@@ -83,10 +64,10 @@ gaussian values calculation \code{YGauss}, see
 \item{ss_start_time}{time recorded before the preprocessing step starts.
 Generated using \code{\link{Sys.time}} function. By default is NULL.}
 
-\item{verbose}{print or not messages - default TRUE}
-
 \item{outputDir}{output directory name where to save results. By default
 results are saved in the current directory.}
+
+\item{verbose}{print or not messages - default TRUE}
 }
 \value{
 a named list of results. It contains

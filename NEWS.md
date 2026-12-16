@@ -29,7 +29,7 @@ editor_options:
 
 - as.mofa
 
-- setparameters
+- `get_default_TL_opts()` to get default options to run MOTL (i.e. `transferLearning_function()`)
 
 - new data object also
 

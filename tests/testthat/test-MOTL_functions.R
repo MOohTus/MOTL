@@ -326,26 +326,47 @@ test_that("VarExplFun", {
 })
 
 
+test_that("get_default_TL_opts", {
+  # Run function
+  TL_opts <- get_default_TL_opts()
+
+  ## Check if it's a list
+  expect_type(TL_opts, "list")
+
+  ## Check names
+  names_exp <- c("minFactors", "CenterTrg", "MinIterations", "MaxIterations", "ConvergenceIts", "ConvergenceTH", "StartDropFactor",
+                 "FreqDropFactor", "StartELBO", "FreqELBO", "DropFactorTH", "PoisRateCstnt",
+                 "ss_start_time", "verbose", "outputDir")
+  expect_named(TL_opts, names_exp)
+
+  ## Check some values
+  expect_equal(TL_opts$MinIterations, 2)
+  expect_equal(TL_opts$FreqELBO, 5)
+  expect_equal(TL_opts$verbose, FALSE)
+  expect_equal(TL_opts$outputDir, NULL)
+})
+
+
 test_that("transferLearning_function", {
   ## Inputs
   YTrg <- Trg$YTrg_prep
   views <- c("mRNA" = "mRNA", "miRNA" = "miRNA", "DNAme" = "DNAme", "SNV" = "SNV")
   likelihoods <- list("mRNA" = "gaussian", "miRNA" = "gaussian", "DNAme" = "poisson", "SNV" = "bernoulli")
-  CenterTrg <- Lrn_init$CenterTrg
-  MaxIterations <- 10
 
   ## TL param
   TL_param <- initTransferLearningParamaters(YTrg = YTrg, views = views,
                                              likelihoods = likelihoods,
                                              Lrn_init = Lrn_init)
 
+  ## TL opts
+  TL_opts <- get_default_TL_opts()
+  TL_opts$CenterTrg <- Lrn_init$CenterTrg
+
   ## Run function
   TL_data <- transferLearning_function(TL_param = TL_param,
+                                       TL_opts = TL_opts,
                                        views = views,
-                                       likelihoods = likelihoods,
-                                       CenterTrg = CenterTrg,
-                                       MaxIterations = MaxIterations,
-                                       verbose = FALSE)
+                                       likelihoods = likelihoods)
 
   ## Check names
   names_exp <- c("YTrgSS", "YGauss", "ZMu_0", "ZMu", "Fctrzn_Lrn_W0",

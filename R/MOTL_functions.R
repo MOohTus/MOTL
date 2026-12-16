@@ -578,6 +578,41 @@ VarExplFun <- function(views, YGauss, ZMu_0, Fctrzn_Lrn_W0, ZMu, Fctrzn_Lrn_W) {
 }
 
 
+#' Create a list of parameter given to MOTL main function
+#'
+#' Create a named list of default parameters
+#'
+#' @returns a named list
+#'
+#' @examples
+#'
+#' TL_opts <- get_default_TL_opts()
+#'
+#' TL_opts
+#'
+#' @export
+get_default_TL_opts <- function(){
+
+    TL_opts <- list("minFactors" = 6,
+                    "CenterTrg" = FALSE,
+                    "MinIterations" = 2,
+                    "MaxIterations" = 10,
+                    "ConvergenceIts" = 2,
+                    "ConvergenceTH" = 0.0005,
+                    "StartDropFactor" = 1,
+                    "FreqDropFactor" = 1,
+                    "StartELBO" = 1,
+                    "FreqELBO" = 5,
+                    "DropFactorTH" = 0.01,
+                    "PoisRateCstnt" = 0.0001,
+                    "ss_start_time" = NULL,
+                    "verbose" = FALSE,
+                    "outputDir" = NULL)
+
+    return(TL_opts)
+}
+
+
 #' Transfer Learning with Variational Inference
 #'
 #' This function performs multi-omics matrix factorization with transfer
@@ -693,26 +728,12 @@ VarExplFun <- function(views, YGauss, ZMu_0, Fctrzn_Lrn_W0, ZMu, Fctrzn_Lrn_W) {
 #'
 #' @export
 transferLearning_function <- function(TL_param,
+                                      TL_opts,
                                       views,
-                                      likelihoods,
-                                      minFactors = 6,
-                                      CenterTrg = FALSE,
-                                      MinIterations = 2,
-                                      MaxIterations = 10000,
-                                      ConvergenceIts = 2,
-                                      ConvergenceTH = 0.0005,
-                                      StartDropFactor = 1,
-                                      FreqDropFactor = 1,
-                                      StartELBO = 1,
-                                      FreqELBO = 5,
-                                      DropFactorTH = 0.01,
-                                      PoisRateCstnt = 0.0001,
-                                      ss_start_time = NULL,
-                                      verbose = TRUE,
-                                      outputDir = NULL) {
+                                      likelihoods) {
     ss_fit_start_time <- Sys.time()
 
-    ## RETRIEVE PARAMETERS
+    ## RETRIEVE DATA PARAMETERS
     YTrgSS <- TL_param$YTrg
     Fctrzn_Lrn_W0 <- TL_param$Fctrzn_Lrn_W0
     Fctrzn_Lrn_W <- TL_param$Fctrzn_Lrn_W
@@ -721,6 +742,23 @@ transferLearning_function <- function(TL_param,
     TauLn <- TL_param$TauLn
     smpls <- rownames(TL_param$YTrg[[1]])
     names(views) <- views
+
+    ## RETRIEVE OPTS
+    minFactors <- TL_opts$minFactors
+    CenterTrg <- TL_opts$CenterTrg
+    MinIterations <- TL_opts$MinIterations
+    MaxIterations <- TL_opts$MaxIterations
+    ConvergenceIts <- TL_opts$ConvergenceIts
+    ConvergenceTH <- TL_opts$ConvergenceTH
+    StartDropFactor <- TL_opts$StartDropFactor
+    FreqDropFactor <- TL_opts$FreqDropFactor
+    StartELBO <- TL_opts$StartELBO
+    FreqELBO <- TL_opts$FreqELBO
+    DropFactorTH <- TL_opts$DropFactorTH
+    PoisRateCstnt <- TL_opts$PoisRateCstnt
+    ss_start_time <- TL_opts$ss_start_time
+    verbose <- TL_opts$verbose
+    outputDir <- TL_opts$outputDir
 
     ## INIT PARAMETERS
     ELBO <- numeric()
@@ -896,6 +934,7 @@ transferLearning_function <- function(TL_param,
 
     if (!is.null(outputDir)) {
         saveRDS(TL_data, file.path(outputDir, "TL_data.rds"))
+        saveRDS(TL_opts, file.path(outputDir, "TL_opts.rds"))
     }
 
 

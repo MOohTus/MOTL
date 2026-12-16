@@ -2,6 +2,7 @@
 
 export(TCGATargetDataPreparation)
 export(TargetDataPreparation)
+export(get_default_TL_opts)
 export(initLearningModel)
 export(initTransferLearningParamaters)
 export(intercepts_calculation)
