@@ -9,6 +9,12 @@ editor_options:
 
 ## Bug fixes
 
+* `intercepts_calculation()`:
+
+  * works without error for Poisson data
+  
+  * error from Inf and -Inf values are still catch but the error message is also catch
+
 ## Main changes
 
 * New functions ()

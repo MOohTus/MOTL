@@ -1209,7 +1209,7 @@ intercepts_calculation <- function(expdat_meta,
                                               D,
                                               expdat_meta,
                                               Fctrzn) {
-        ## print(view)
+        print(view)
 
         likelihood <- likelihoods[which(names(likelihoods) == view)]
         DTmp <- D[which(names(D) == view)]
@@ -1255,12 +1255,12 @@ intercepts_calculation <- function(expdat_meta,
                 nLL <- function(interceptMLE) {
                     -sum(log(stats::dpois(YTmp_d, log(
                         1 + exp(ZWTmp_d + interceptMLE)
-                    ))[stats::dpois(YTmp_d[, d], log(1 + exp(ZWTmp_d + interceptMLE))) != 0]))
+                    ))[stats::dpois(YTmp_d, log(1 + exp(ZWTmp_d + interceptMLE))) != 0]))
                 }
 
                 ## try to solve it and use the result otherwise use the naive estimate
                 # interceptMLEfit = try(as.vector(stats4::mle(nLL, start=list(interceptMLE=0))@coef[1]))
-                interceptMLEfit <- try(as.vector(stats4::mle(nLL, start = list(interceptMLE = InterceptsNaive[d]))@coef[1]))
+                interceptMLEfit <- try(as.vector(stats4::mle(nLL, start = list(interceptMLE = InterceptsNaive[d]))@coef[1]), silent = TRUE)
 
                 if (methods::is(interceptMLEfit, "try-error")) {
                     InterceptsTmp <- InterceptsNaive[d]
@@ -1314,7 +1314,7 @@ intercepts_calculation <- function(expdat_meta,
                     ## try to solve it and use the result otherwise use the naive estimate
 
                     interceptMLEfit <-
-                        try(stats4::mle(nLL, start = list(InterceptMLE = InterceptsNaive[d]))@coef[1])
+                        try(stats4::mle(nLL, start = list(InterceptMLE = InterceptsNaive[d]))@coef[1], silent = TRUE)
 
                     if (methods::is(interceptMLEfit, "try-error")) {
                         InterceptsTmp <- InterceptsNaive[d]

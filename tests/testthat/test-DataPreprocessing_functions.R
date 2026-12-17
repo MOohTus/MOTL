@@ -526,7 +526,7 @@ test_that("intercepts_calculation_output", {
               sep = ",", row.names = FALSE, col.names = FALSE)
 
   n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["SNV"][[1]]
-  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  data <- matrix(rbinom(n_ftrs * n_smpls, size = 1, prob = 0.2), nrow = n_ftrs, ncol = n_smpls)
   write.table(data, file = file.path(tmp, "SNV.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
