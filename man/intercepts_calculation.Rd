@@ -4,7 +4,14 @@
 \alias{intercepts_calculation}
 \title{Intercepts calculation}
 \usage{
-intercepts_calculation(expdat_meta, Fctrzn, FctrznDir = NULL, ExpDataDir, Seed)
+intercepts_calculation(
+  expdat_meta,
+  Fctrzn,
+  FctrznDir = NULL,
+  ExpDataDir,
+  Seed,
+  verbose = FALSE
+)
 }
 \arguments{
 \item{expdat_meta}{the named list of learning dataset factorization

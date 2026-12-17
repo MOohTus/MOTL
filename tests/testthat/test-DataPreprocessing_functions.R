@@ -326,13 +326,12 @@ test_that("TauLn_calculation_TRUE", {
   dim_exp <- MOFA2::get_dimensions(Lrn_Fctrzn)$D
   expect_equal(length(TauLn$mRNA), dim_exp["mRNA"][[1]])
   expect_equal(length(TauLn$miRNA), dim_exp["miRNA"][[1]])
-  expect_equal(length(TauLn$DNAme), dim_exp["DNAme"][[1]])
 
   ## Check values
   TauLn_exp <- Lrn_init$TauLn
   expect_equal(TauLn$mRNA, TauLn_exp$mRNA)
   expect_equal(TauLn$miRNA, TauLn_exp$miRNA)
-  expect_equal(TauLn$DNAme, TauLn_exp$DNAme)
+  expect_equal(TauLn$DNAme, numeric())
   expect_equal(TauLn$SNV, numeric())
 })
 
@@ -353,14 +352,13 @@ test_that("TauLn_calculation_FALSE", {
   TauLn_exp <- Expectations$TauLn
   expect_equal(as.vector(TauLn$mRNA), as.vector(TauLn_exp$mRNA))
   expect_equal(as.vector(TauLn$miRNA), as.vector(TauLn_exp$miRNA))
-  expect_equal(as.vector(TauLn$DNAme), as.vector(TauLn_exp$DNAme))
+  expect_equal(TauLn$DNAme, numeric())
   expect_equal(TauLn$SNV, numeric())
 
   ## Check features names
   features_exp <- MOFA2::features_names(Lrn_Fctrzn)
   expect_equal(names(TauLn$mRNA), features_exp$mRNA)
   expect_equal(names(TauLn$miRNA), features_exp$miRNA)
-  expect_equal(names(TauLn$DNAme), features_exp$DNAme)
 })
 
 
@@ -443,27 +441,29 @@ test_that("intercepts_calculation", {
   tmp <- withr::local_tempdir()
   expdat_meta <- Lrn$Lrn_meta
   seed <- expdat_meta$Seed
+  D <- MOFA2::get_dimensions(Lrn$Fctrzn)$D
 
   ## Create input files in tempdir()
   n_smpls <- MOFA2::get_dimensions(Lrn$Fctrzn)$N[[1]]
 
-  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["mRNA"][[1]]
-  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  n_ftrs_mRNA <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["mRNA"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs_mRNA, mean = 5)), nrow = n_ftrs_mRNA, ncol = n_smpls)
   write.table(data, file = file.path(tmp, "mRNA.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
-  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["miRNA"][[1]]
-  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  n_ftrs_miRNA <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["miRNA"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs_miRNA, mean = 5)), nrow = n_ftrs_miRNA, ncol = n_smpls)
   write.table(data, file = file.path(tmp, "miRNA.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
-  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["DNAme"][[1]]
-  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  n_ftrs_DNAme <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["DNAme"][[1]]
+  data <- matrix(abs(rnorm(n_smpls * n_ftrs_DNAme, mean = 5)), nrow = n_ftrs_DNAme, ncol = n_smpls)
+  data <- round(2^data + 10)
   write.table(data, file = file.path(tmp, "DNAme.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
-  n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["SNV"][[1]]
-  data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  n_ftrs_SNV <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["SNV"][[1]]
+  data <- matrix(rbinom(n_ftrs * n_smpls, size = 1, prob = 0.2), nrow = n_ftrs, ncol = n_smpls)
   write.table(data, file = file.path(tmp, "SNV.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
@@ -471,7 +471,8 @@ test_that("intercepts_calculation", {
   EstInts <- intercepts_calculation(expdat_meta = expdat_meta,
                                     Fctrzn = Lrn$Fctrzn,
                                     ExpDataDir = tmp,
-                                    Seed = seed)
+                                    Seed = seed,
+                                    verbose = FALSE)
 
   ## Check if it's a list
   expect_type(EstInts, "list")
@@ -484,17 +485,40 @@ test_that("intercepts_calculation", {
   ## Seed is stored correctly
   expect_equal(EstInts$Seed, seed)
 
-  ## Intercepts for mRNA: one value per feature
-  expect_length(EstInts$Intercepts$mRNA, n_ftrs)
-  expect_length(EstInts$InterceptsNaive$mRNA, n_ftrs)
-
-  ## All methods are "Naive" for gaussian
+  ## Gaussian distribution
+  ## Intercepts = InterceptsNaive
+  expect_equal(EstInts$Intercepts$mRNA, EstInts$InterceptsNaive$mRNA)
+  expect_equal(EstInts$Intercepts$miRNA, EstInts$InterceptsNaive$miRNA)
+  ## All methods are "Naive"
   expect_true(all(EstInts$InterceptsMethod$mRNA == "Naive"))
   expect_true(all(EstInts$InterceptsMethod$miRNA == "Naive"))
-  expect_true(all(EstInts$InterceptsMethod$DNAme == "Naive"))
+  ## one value per feature
+  expect_length(EstInts$Intercepts$mRNA, n_ftrs_mRNA)
+  expect_length(EstInts$Intercepts$miRNA, n_ftrs_miRNA)
+  expect_length(EstInts$InterceptsMethod$mRNA, n_ftrs_mRNA)
+  expect_length(EstInts$InterceptsMethod$miRNA, n_ftrs_miRNA)
+
+  ## Poisson distribution
+  expect_true(all(EstInts$InterceptsMethod$DNAme %in% c("Naive", "MLE")))
+  ## one value per feature
+  expect_length(EstInts$Intercepts$DNAme, n_ftrs_DNAme)
+  expect_length(EstInts$InterceptsMethod$DNAme, n_ftrs_DNAme)
+  expect_length(EstInts$InterceptsNaive$DNAme, n_ftrs_DNAme)
+
+
+  ## Bernoulli distribution
+  ## Methods are "Naive" or "MLE"
+  expect_true(all(EstInts$InterceptsMethod$SNV %in% c("Naive", "MLE")))
+  ## one value per feature
+  expect_length(EstInts$Intercepts$SNV, n_ftrs_SNV)
+  expect_length(EstInts$InterceptsMethod$SNV, n_ftrs_SNV)
+  expect_length(EstInts$InterceptsNaive$SNV, n_ftrs_SNV)
 
   ## Numeric values
   expect_true(is.numeric(EstInts$Intercepts$mRNA))
+  expect_true(is.numeric(EstInts$Intercepts$miRNA))
+  expect_true(is.numeric(EstInts$Intercepts$DNAme))
+  expect_true(is.numeric(EstInts$Intercepts$SNV))
 
   ## No file written when FctrznDir = NULL
   expect_false(file.exists(file.path(tmp, "EstimatedIntercepts.rds")))
@@ -522,6 +546,7 @@ test_that("intercepts_calculation_output", {
 
   n_ftrs <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["DNAme"][[1]]
   data <- matrix(abs(rnorm(n_smpls * n_ftrs, mean = 5)), nrow = n_ftrs, ncol = n_smpls)
+  data <- round(2^data + 10)
   write.table(data, file = file.path(tmp, "DNAme.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
@@ -535,7 +560,8 @@ test_that("intercepts_calculation_output", {
                                     Fctrzn = Lrn$Fctrzn,
                                     FctrznDir = tmp,
                                     ExpDataDir = tmp,
-                                    Seed = seed)
+                                    Seed = seed,
+                                    verbose = FALSE)
 
   ## File must exist
   EstInts_path <- file.path(tmp, "EstimatedIntercepts.rds")
