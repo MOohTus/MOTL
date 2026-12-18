@@ -630,9 +630,10 @@ test_that("readExpectationFiles", {
   ## Check TauLn list + dimensions
   expect_type(Fctrzn_expectations$TauLn, "list")
   expect_setequal(names(Fctrzn_expectations$TauLn), views)
-  invisible(lapply(views, function(view){
-    expect_equal(length(Fctrzn_expectations$TauLn[[view]]), n_ftrs[[view]])
-  }))
+  expect_equal(length(Fctrzn_expectations$TauLn$mRNA), n_ftrs$mRNA)
+  expect_equal(length(Fctrzn_expectations$TauLn$miRNA), n_ftrs$miRNA)
+  expect_equal(length(Fctrzn_expectations$TauLn$SNV), n_ftrs$SNV)
+  expect_equal(Fctrzn_expectations$TauLn$DNAme, numeric())
 
   ## Check WSq list + dimensions
   expect_type(Fctrzn_expectations$WSq, "list")
