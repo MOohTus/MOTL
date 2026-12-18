@@ -1238,7 +1238,8 @@ intercepts_calculation <- function(expdat_meta,
             names(InterceptsMethod) <- names(InterceptsNaive)
         } else if (likelihood == "poisson") {
             ## naive intercept based on approximation to feature means of ZW
-            InterceptsNaive <- as.vector(log(-1 + exp(colMeans(YTmp))))
+            ##InterceptsNaive <- as.vector(log(-1 + exp(colMeans(YTmp))))
+            InterceptsNaive <- stats::setNames(as.vector(log(-1 + exp(colMeans(YTmp)))), colnames(YTmp))
 
             ## mle estimate of intercept for ZW
             ## if optimiser fails for a feature will return the naive estimate

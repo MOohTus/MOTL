@@ -463,7 +463,7 @@ test_that("intercepts_calculation", {
               sep = ",", row.names = FALSE, col.names = FALSE)
 
   n_ftrs_SNV <- MOFA2::get_dimensions(Lrn$Fctrzn)$D["SNV"][[1]]
-  data <- matrix(rbinom(n_ftrs * n_smpls, size = 1, prob = 0.2), nrow = n_ftrs, ncol = n_smpls)
+  data <- matrix(rbinom(n_ftrs_SNV * n_smpls, size = 1, prob = 0.2), nrow = n_ftrs_SNV, ncol = n_smpls)
   write.table(data, file = file.path(tmp, "SNV.csv"),
               sep = ",", row.names = FALSE, col.names = FALSE)
 
@@ -497,6 +497,9 @@ test_that("intercepts_calculation", {
   expect_length(EstInts$Intercepts$miRNA, n_ftrs_miRNA)
   expect_length(EstInts$InterceptsMethod$mRNA, n_ftrs_mRNA)
   expect_length(EstInts$InterceptsMethod$miRNA, n_ftrs_miRNA)
+  ## Check feature names
+  expect_equal(names(EstInts$Intercepts$mRNA), Lrn$Lrn_meta$ftrs_mRNA)
+  expect_equal(names(EstInts$Intercepts$miRNA), Lrn$Lrn_meta$ftrs_miRNA)
 
   ## Poisson distribution
   expect_true(all(EstInts$InterceptsMethod$DNAme %in% c("Naive", "MLE")))
@@ -504,6 +507,8 @@ test_that("intercepts_calculation", {
   expect_length(EstInts$Intercepts$DNAme, n_ftrs_DNAme)
   expect_length(EstInts$InterceptsMethod$DNAme, n_ftrs_DNAme)
   expect_length(EstInts$InterceptsNaive$DNAme, n_ftrs_DNAme)
+  ## Check feature names
+  expect_equal(names(EstInts$Intercepts$DNAme), Lrn$Lrn_meta$ftrs_DNAme)
 
 
   ## Bernoulli distribution
@@ -513,6 +518,8 @@ test_that("intercepts_calculation", {
   expect_length(EstInts$Intercepts$SNV, n_ftrs_SNV)
   expect_length(EstInts$InterceptsMethod$SNV, n_ftrs_SNV)
   expect_length(EstInts$InterceptsNaive$SNV, n_ftrs_SNV)
+  ## Check feature names
+  expect_equal(names(EstInts$Intercepts$SNV), Lrn$Lrn_meta$ftrs_SNV)
 
   ## Numeric values
   expect_true(is.numeric(EstInts$Intercepts$mRNA))
