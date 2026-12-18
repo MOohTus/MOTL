@@ -474,6 +474,8 @@ initTransferLearningParamaters <- function(YTrg,
     ## Return
     TL_param <- list(
         "YTrg" = YTrg,
+        "views" = views,
+        "likelihoods" = likelihoods,
         "Fctrzn_Lrn_W0" = Fctrzn_Lrn_W0,
         "Fctrzn_Lrn_W" = Fctrzn_Lrn_W,
         "Fctrzn_Lrn_WSq" = Fctrzn_Lrn_WSq,

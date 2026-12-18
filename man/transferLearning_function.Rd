@@ -4,7 +4,7 @@
 \alias{transferLearning_function}
 \title{Transfer Learning with Variational Inference}
 \usage{
-transferLearning_function(TL_param, TL_opts, views, likelihoods)
+transferLearning_function(TL_param, TL_opts)
 }
 \arguments{
 \item{TL_param}{a named list of initialized parameters and data objects
@@ -130,15 +130,10 @@ To create the \code{TL_param} variable, see the
 
 data("TL_param", package = "MOTL")
 
-views <- c("mRNA", "miRNA")
-likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
-                 "DNAme" = "gaussian", "SNV" = "bernoulli")
-MaxIterations <- 10
+TL_opts <- get_default_TL_opts()
 
 TL_data <- transferLearning_function(TL_param,
-                                     views,
-                                     likelihoods,
-                                     MaxIterations)
+                                     TL_opts)
 names(TL_data)
 
 

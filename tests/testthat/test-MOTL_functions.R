@@ -364,9 +364,7 @@ test_that("transferLearning_function", {
 
   ## Run function
   TL_data <- transferLearning_function(TL_param = TL_param,
-                                       TL_opts = TL_opts,
-                                       views = views,
-                                       likelihoods = likelihoods)
+                                       TL_opts = TL_opts)
 
   ## Check names
   names_exp <- c("YTrgSS", "YGauss", "ZMu_0", "ZMu", "Fctrzn_Lrn_W0",
@@ -399,11 +397,14 @@ test_that("as_mofa2", {
   TL_opts$CenterTrg <- Lrn_init$CenterTrg
 
   ## Run function
-  TL_data <- transferLearning_function(TL_param = TL_param,
-                                       TL_opts = TL_opts,
-                                       views = views,
-                                       likelihoods = likelihoods)
+  TL_results <- transferLearning_function(TL_param = TL_param,
+                                          TL_opts = TL_opts)
   ## Run function
-  TL_mofa2 <- as_mofa2(TL_data, TL_param, Lrn_init)
+  TL_mofa2 <- as_mofa2(TL_results, TL_param)
+
+  ## Z
+  Z_exp <- TL_results$ZMu
+  Z_actual <- MOFA2::get_expectations(TL_mofa2, variable = "Z")$group1
+  expect_equal(Z_exp, Z_actual)
 })
 

@@ -714,23 +714,16 @@ get_default_TL_opts <- function(){
 #'
 #' data("TL_param", package = "MOTL")
 #'
-#' views <- c("mRNA", "miRNA")
-#' likelihoods <- c("mRNA" = "gaussian", "miRNA" = "gaussian",
-#'                  "DNAme" = "gaussian", "SNV" = "bernoulli")
-#' MaxIterations <- 10
+#' TL_opts <- get_default_TL_opts()
 #'
 #' TL_data <- transferLearning_function(TL_param,
-#'                                      views,
-#'                                      likelihoods,
-#'                                      MaxIterations)
+#'                                      TL_opts)
 #' names(TL_data)
 #'
 #'
 #' @export
 transferLearning_function <- function(TL_param,
-                                      TL_opts,
-                                      views,
-                                      likelihoods) {
+                                      TL_opts) {
     ss_fit_start_time <- Sys.time()
 
     ## RETRIEVE DATA PARAMETERS
@@ -741,7 +734,9 @@ transferLearning_function <- function(TL_param,
     Tau <- TL_param$Tau
     TauLn <- TL_param$TauLn
     smpls <- rownames(TL_param$YTrg[[1]])
-    names(views) <- views
+    views <- TL_param$views
+    likelihoods <- TL_param$likelihoods
+
 
     ## RETRIEVE OPTS
     minFactors <- TL_opts$minFactors
@@ -952,11 +947,10 @@ transferLearning_function <- function(TL_param,
 #' @returns MOFA2 object
 #'
 #' @export
-as_mofa2 <- function(TL_data, TL_param, Lrn_init){
+as_mofa2 <- function(TL_data, TL_param){
 
-    views <- Lrn_init$viewsLrn
-    names(views) <- views
-    smpls <- colnames(TL_data$YTrgSS[[1]])
+    views <- TL_param$views
+    smpls <- rownames(TL_data$YTrgSS[[1]])
     n_factors  <- ncol(TL_data$ZMu)
     factor_names <- paste0("Factor", seq_len(n_factors))
 
@@ -970,7 +964,7 @@ as_mofa2 <- function(TL_data, TL_param, Lrn_init){
     #colnames(ZMu_named) <- factor_names
     ZMu_named <- TL_data$ZMu
 
-    mofa_obj@expectations$Z <- list(group0 = ZMu_named)
+    mofa_obj@expectations$Z <- list(group1 = ZMu_named)
     mofa_obj@expectations$W <- lapply(views, function(view) {
         W <- TL_data$Fctrzn_Lrn_W[[view]]
         W
@@ -984,7 +978,7 @@ as_mofa2 <- function(TL_data, TL_param, Lrn_init){
     )
 
     mofa_obj@intercepts <- lapply(views, function(view) {
-        list(group0 = matrix(TL_data$Fctrzn_Lrn_W0[[view]],
+        list(group1 = matrix(TL_data$Fctrzn_Lrn_W0[[view]],
                              nrow = 1))
     })
 
@@ -996,13 +990,13 @@ as_mofa2 <- function(TL_data, TL_param, Lrn_init){
             sapply(views, function(v) nrow(TL_data$Fctrzn_Lrn_W[[v]])),
             views
         ),
-        N = setNames(c(length(smpls)), "group0")
+        N = setNames(c(length(smpls)), "group1")
     )
 
-    mofa_obj@samples_metadata <- list(
-        group0 = data.frame(
+    mofa_obj@samples_metadata <- (
+        group1 = data.frame(
             sample = smpls,
-            group  = rep("group0", length(smpls)),
+            group  = rep("group1", length(smpls)),
             row.names = smpls
         )
     )

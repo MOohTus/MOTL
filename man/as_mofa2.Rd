@@ -4,7 +4,7 @@
 \alias{as_mofa2}
 \title{Convert MOTL results into MOFA2 object}
 \usage{
-as_mofa2(TL_data, TL_param, Lrn_init)
+as_mofa2(TL_data, TL_param)
 }
 \arguments{
 \item{TL_data}{named list created by \code{transferLearning_function()} - results

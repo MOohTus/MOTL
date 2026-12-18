@@ -266,6 +266,8 @@ test_that("initTransferLearningParamaters", {
 
   ## Check names of the list
   expected_names <- c("YTrg",
+                      "views",
+                      "likelihoods",
                       "Fctrzn_Lrn_W0",
                       "Fctrzn_Lrn_W",
                       "Fctrzn_Lrn_WSq",
@@ -276,6 +278,8 @@ test_that("initTransferLearningParamaters", {
 
   ## Check each object of the list
   expect_equal(TL_param_actual$YTrg, YTrg)
+  expect_equal(TL_param_actual$views, views)
+  expect_equal(TL_param_actual$likelihoods, likelihoods)
   expect_equal(TL_param_actual$Fctrzn_Lrn_W0, Fctrzn_Lrn_W0)
   expect_equal(TL_param_actual$Fctrzn_Lrn_W, Fctrzn_Lrn_W)
   expect_equal(TL_param_actual$Fctrzn_Lrn_WSq, Fctrzn_Lrn_WSq)
