@@ -941,4 +941,73 @@ transferLearning_function <- function(TL_param,
     return(TL_data)
 }
 
+
+
+#' Convert MOTL results into MOFA2 object
+#'
+#' @param TL_data named list created by ``transferLearning_function()`` - results
+#' of the MOTL transfer learning
+#'
+#'
+#' @returns MOFA2 object
+#'
+#' @export
+as_mofa2 <- function(TL_data, TL_param, Lrn_init){
+
+    views <- Lrn_init$viewsLrn
+    names(views) <- views
+    smpls <- colnames(TL_data$YTrgSS[[1]])
+    n_factors  <- ncol(TL_data$ZMu)
+    factor_names <- paste0("Factor", seq_len(n_factors))
+
+    YTrg <- lapply(TL_data$YTrgSS, t)
+
+
+    mofa_obj <- MOFA2::create_mofa_from_matrix(YTrg)
+
+    #ZMu_named <- TL_data$ZMu
+    #rownames(ZMu_named) <- smpls
+    #colnames(ZMu_named) <- factor_names
+    ZMu_named <- TL_data$ZMu
+
+    mofa_obj@expectations$Z <- list(group0 = ZMu_named)
+    mofa_obj@expectations$W <- lapply(views, function(view) {
+        W <- TL_data$Fctrzn_Lrn_W[[view]]
+        W
+    })
+
+
+    r2_total <- apply(TL_data$VarExpl, 2, sum)
+    mofa_obj@cache$variance_explained <- list(
+        r2_per_factor = list(group0 = TL_data$VarExpl),
+        r2_total      = list(group0 = r2_total)
+    )
+
+    mofa_obj@intercepts <- lapply(views, function(view) {
+        list(group0 = matrix(TL_data$Fctrzn_Lrn_W0[[view]],
+                             nrow = 1))
+    })
+
+    mofa_obj@dimensions <- list(
+        M = length(views),
+        G = 1L,
+        K = n_factors,
+        D = setNames(
+            sapply(views, function(v) nrow(TL_data$Fctrzn_Lrn_W[[v]])),
+            views
+        ),
+        N = setNames(c(length(smpls)), "group0")
+    )
+
+    mofa_obj@samples_metadata <- list(
+        group0 = data.frame(
+            sample = smpls,
+            group  = rep("group0", length(smpls)),
+            row.names = smpls
+        )
+    )
+
+    return(mofa_obj)
+
+}
 ## --------------------------------------------------------------

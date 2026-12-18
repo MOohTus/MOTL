@@ -580,8 +580,49 @@ test_that("intercepts_calculation_output", {
 
 })
 
+test_that("readExpectationFiles_LrnSimpleTRUE", {
+  ## Inputs
+  tmp <- withr::local_tempdir()
+  n_smpls <- MOFA2::get_dimensions(Lrn$Fctrzn)$N[[1]]
+  n_ftrs <- lapply(views, function(view){MOFA2::get_dimensions(Lrn$Fctrzn)$D[view][[1]]})
+  n_factors <- MOFA2::get_dimensions(Lrn$Fctrzn)$K[[1]]
 
-test_that("readExpectationFiles", {
+  ## Create Model.hdf5 temporary file
+  hdf5_path <- file.path(tmp, "Model.hdf5")
+  rhdf5::h5createFile(hdf5_path)
+  rhdf5::h5createGroup(hdf5_path, "expectations")
+  Tau_mat <- lapply(views, function(view){
+    tau_mat <- list()
+    tau_mat$group0 <- matrix(abs(rnorm(n_ftrs[[view]] * n_smpls, mean = 1)), nrow = n_ftrs[[view]], ncol = n_smpls)
+    return(tau_mat)
+  })
+  rhdf5::h5write(obj  = Tau_mat, file = hdf5_path, name = "expectations/Tau/")
+
+  ## Run function
+  Fctrzn_expectations <- readExpectationFiles(Fctrzn = Lrn$Fctrzn,
+                                              views = views,
+                                              Lrn_dir = tmp,
+                                              InputModel = hdf5_path,
+                                              LrnSimple = TRUE)
+
+  ## Check structure of the list
+  expect_type(Fctrzn_expectations, "list")
+  expect_named(Fctrzn_expectations, c("Tau"), ignore.order = FALSE)
+
+  ## Check Tau list + dimensions
+  expect_type(Fctrzn_expectations$Tau, "list")
+  expect_setequal(names(Fctrzn_expectations$Tau), views)
+  invisible(lapply(views, function(view){
+    expect_equal(nrow(Fctrzn_expectations$Tau[[view]]$group0), n_ftrs[[view]])
+    expect_equal(ncol(Fctrzn_expectations$Tau[[view]]$group0), n_smpls)
+  }))
+
+  ##
+  rhdf5::h5closeAll()
+})
+
+
+test_that("readExpectationFiles_LrnSimpleFALSE", {
   ## Inputs
   tmp <- withr::local_tempdir()
   n_smpls <- MOFA2::get_dimensions(Lrn$Fctrzn)$N[[1]]
@@ -613,7 +654,8 @@ test_that("readExpectationFiles", {
   Fctrzn_expectations <- readExpectationFiles(Fctrzn = Lrn$Fctrzn,
                                               views = views,
                                               Lrn_dir = tmp,
-                                              InputModel = hdf5_path)
+                                              InputModel = hdf5_path,
+                                              LrnSimple = FALSE)
 
   ## Check structure of the list
   expect_type(Fctrzn_expectations, "list")

@@ -1396,36 +1396,38 @@ intercepts_calculation <- function(expdat_meta,
 #' @returns Fctrzn_expectations
 #'
 #' @export
-readExpectationFiles <- function(views, Lrn_dir, InputModel, Fctrzn){
+readExpectationFiles <- function(views, Lrn_dir, InputModel, Fctrzn, LrnSimple = TRUE){
     ## Init
     Fctrzn_expectations <- list()
 
     ## Extract Tau from the model
     Fctrzn_expectations$Tau <- rhdf5::h5read(InputModel, "expectations/Tau")
 
-    ## Read TauLn files for each view
-    likelihoods <- MOFA2::get_default_model_options(Fctrzn)$likelihoods
-    Fctrzn_expectations$TauLn <- lapply(views, function(view, likelihoods){
-        if(likelihoods[[view]] == "poisson"){
-            TauLn <- as.numeric()
-        } else{
-            TauLn <- as.vector(utils::read.csv(file.path(
-                Lrn_dir, paste0("TauLn_", view, ".csv")
-            ), header = FALSE)$V1)
-            #names(TauLn) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
-        }
-        return(TauLn)
-    }, likelihoods)
+    if(!LrnSimple){
+        ## Read TauLn files for each view
+        likelihoods <- MOFA2::get_default_model_options(Fctrzn)$likelihoods
+        Fctrzn_expectations$TauLn <- lapply(views, function(view, likelihoods){
+            if(likelihoods[[view]] == "poisson"){
+                TauLn <- as.numeric()
+            } else{
+                TauLn <- as.vector(utils::read.csv(file.path(
+                    Lrn_dir, paste0("TauLn_", view, ".csv")
+                ), header = FALSE)$V1)
+                #names(TauLn) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
+            }
+            return(TauLn)
+        }, likelihoods)
 
-    ## Read WSq files for each view
-    Fctrzn_expectations$WSq <- lapply(views, function(view){
-        # WSq <- utils::read.csv(file.path(Lrn_dir, paste0("WSq_", view, ".csv")),
-        #                        header = FALSE)
-        WSq <- utils::read.csv(file.path(Lrn_dir, paste0("WSq_", view, ".csv")),
-                               header = FALSE)
-        #rownames(WSq) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
-        return(WSq)
-    })
+        ## Read WSq files for each view
+        Fctrzn_expectations$WSq <- lapply(views, function(view){
+            # WSq <- utils::read.csv(file.path(Lrn_dir, paste0("WSq_", view, ".csv")),
+            #                        header = FALSE)
+            WSq <- utils::read.csv(file.path(Lrn_dir, paste0("WSq_", view, ".csv")),
+                                   header = FALSE)
+            #rownames(WSq) <- rownames(MOFA2::get_weights(Fctrzn, view)[[view]])
+            return(WSq)
+        })
+    }
 
     ## Return
     return(Fctrzn_expectations)

@@ -384,3 +384,26 @@ test_that("transferLearning_function", {
   expect_equal(ftrs_actual, ftrs_exp)
 })
 
+test_that("as_mofa2", {
+  ## Inputs
+  YTrg <- Trg$YTrg_prep
+  views <- c("mRNA" = "mRNA", "miRNA" = "miRNA", "DNAme" = "DNAme", "SNV" = "SNV")
+  likelihoods <- list("mRNA" = "gaussian", "miRNA" = "gaussian", "DNAme" = "poisson", "SNV" = "bernoulli")
+
+  ## TL param
+  TL_param <- initTransferLearningParamaters(YTrg = YTrg, views = views,
+                                             likelihoods = likelihoods,
+                                             Lrn_init = Lrn_init)
+  ## TL opts
+  TL_opts <- get_default_TL_opts()
+  TL_opts$CenterTrg <- Lrn_init$CenterTrg
+
+  ## Run function
+  TL_data <- transferLearning_function(TL_param = TL_param,
+                                       TL_opts = TL_opts,
+                                       views = views,
+                                       likelihoods = likelihoods)
+  ## Run function
+  TL_mofa2 <- as_mofa2(TL_data, TL_param, Lrn_init)
+})
+

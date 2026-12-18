@@ -4,7 +4,7 @@
 \alias{readExpectationFiles}
 \title{Read expectations files}
 \usage{
-readExpectationFiles(views, Lrn_dir, InputModel, Fctrzn)
+readExpectationFiles(views, Lrn_dir, InputModel, Fctrzn, LrnSimple = TRUE)
 }
 \arguments{
 \item{views}{a named vector of the target dataset. It should contains
