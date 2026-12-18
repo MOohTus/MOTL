@@ -4,17 +4,17 @@
 \alias{readExpectationFiles}
 \title{Read expectations files}
 \usage{
-readExpectationFiles(views, Lrn_dir, InputModel, Fctrzn, LrnSimple = TRUE)
+readExpectationFiles(Lrn_dir, InputModel, Fctrzn, LrnSimple = TRUE)
 }
 \arguments{
-\item{views}{a named vector of the target dataset. It should contains
-the same names used for inside the learning dataset.}
-
 \item{Lrn_dir}{directory of the model}
 
 \item{InputModel}{name of the model}
 
 \item{Fctrzn}{the learning factorization model object (from \code{MOFA})}
+
+\item{views}{a named vector of the target dataset. It should contains
+the same names used for inside the learning dataset.}
 }
 \value{
 Fctrzn_expectations

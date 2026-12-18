@@ -1396,9 +1396,12 @@ intercepts_calculation <- function(expdat_meta,
 #' @returns Fctrzn_expectations
 #'
 #' @export
-readExpectationFiles <- function(views, Lrn_dir, InputModel, Fctrzn, LrnSimple = TRUE){
+readExpectationFiles <- function(Lrn_dir, InputModel, Fctrzn, LrnSimple = TRUE){
     ## Init
     Fctrzn_expectations <- list()
+    views <- MOFA2::get_default_data_options(Fctrzn)$views
+    names(views) <- views
+
 
     ## Extract Tau from the model
     Fctrzn_expectations$Tau <- rhdf5::h5read(InputModel, "expectations/Tau")

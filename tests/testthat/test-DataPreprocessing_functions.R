@@ -600,7 +600,6 @@ test_that("readExpectationFiles_LrnSimpleTRUE", {
 
   ## Run function
   Fctrzn_expectations <- readExpectationFiles(Fctrzn = Lrn$Fctrzn,
-                                              views = views,
                                               Lrn_dir = tmp,
                                               InputModel = hdf5_path,
                                               LrnSimple = TRUE)
@@ -652,7 +651,6 @@ test_that("readExpectationFiles_LrnSimpleFALSE", {
 
   ## Run function
   Fctrzn_expectations <- readExpectationFiles(Fctrzn = Lrn$Fctrzn,
-                                              views = views,
                                               Lrn_dir = tmp,
                                               InputModel = hdf5_path,
                                               LrnSimple = FALSE)
